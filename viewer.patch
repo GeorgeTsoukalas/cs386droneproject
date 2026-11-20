@@ -1,0 +1,26 @@
+--- a/simulator_files/mujoco/crazysim.py
++++ b/simulator_files/mujoco/crazysim.py
+@@ -1307,4 +1307,11 @@
+             agent.start_threads()
+
++        display = None
++        next_frame = 0.0
++        if os.environ.get('CRAZYSIM_DETACHED_VIEWER') == '1':
++            mujoco.mj_saveModel(self.model, '/tmp/crazysim-viewer.mjb')
++            display = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
++            display.setblocking(False)
++
+         def _step_and_send():
+             """One physics step + CRTP packet dispatch for all agents."""
+@@ -1318,4 +1325,11 @@
+             for agent in self.agents:
+                 agent.send_sensor_data()
++            nonlocal next_frame
++            if display is not None and self.data.time >= next_frame:
++                next_frame = self.data.time + 0.1
++                try:
++                    display.sendto(self.data.qpos.tobytes(), ('127.0.0.1', 20850))
++                except BlockingIOError:
++                    pass  # A busy viewer may skip a frame.
+
+         # Real-time factor tracking

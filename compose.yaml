@@ -7,5 +7,11 @@ services:
     volumes:
       - .:/root/my_code
     environment:
+      SIMULATOR_DRONES: ${SIMULATOR_DRONES:-1}
       SIMULATOR_HEADLESS: ${SIMULATOR_HEADLESS:-0}
     shm_size: "512m"
+    healthcheck:
+      test: ["CMD", "grep", "-qx", "ready", "/tmp/simulator-status"]
+      interval: 2s
+      timeout: 2s
+      retries: 50

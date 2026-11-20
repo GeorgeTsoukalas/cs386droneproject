@@ -14,10 +14,16 @@ RUN python3 -m pip install --no-cache-dir --upgrade \
 RUN python3 -m pip install --no-cache-dir Jinja2 mujoco numpy scipy tomli
 
 WORKDIR /root
-RUN git clone https://github.com/gtfactslab/CrazySim.git
+ARG CRAZYSIM_REV=3ec8b55da4bff887da542a9f314da825460e65be
+RUN git init CrazySim && git -C CrazySim fetch --depth=1 https://github.com/gtfactslab/CrazySim.git "$CRAZYSIM_REV" \
+    && git -C CrazySim checkout --detach FETCH_HEAD \
+    && git -C CrazySim remote add origin https://github.com/gtfactslab/CrazySim.git
 WORKDIR /root/CrazySim
-RUN git submodule update --init --recursive crazyflie-firmware
-RUN git clone https://github.com/bitcraze/crazyflie-lib-python.git
+RUN git submodule update --init --recursive --depth=1 crazyflie-firmware
+ARG CFLIB_REV=d3639cb94bd0fc7e4e3203a36f4d9f4067f5a0b1
+RUN git init crazyflie-lib-python \
+    && git -C crazyflie-lib-python fetch --depth=1 https://github.com/bitcraze/crazyflie-lib-python.git "$CFLIB_REV" \
+    && git -C crazyflie-lib-python checkout --detach FETCH_HEAD
 RUN SETUPTOOLS_SCM_PRETEND_VERSION=0.1.31 python3 -m pip install \
     --no-cache-dir --no-build-isolation ./crazyflie-lib-python
 
@@ -26,6 +32,11 @@ WORKDIR /root/CrazySim/crazyflie-firmware
 RUN cmake -S sitl_make -B sitl_make/build \
     && cmake --build sitl_make/build --target cf2 -j 4
 
+# Send a read-only copy of swarm poses to the independent software renderer.
+COPY viewer.patch /tmp/viewer.patch
+RUN git -C tools/crazyflie-simulation apply /tmp/viewer.patch
+ENV LP_NUM_THREADS=1
+COPY swarm_viewer.py /usr/local/bin/swarm_viewer.py
 COPY start-simulator.sh /usr/local/bin/start-simulator
 RUN chmod +x /usr/local/bin/start-simulator && mkdir -p /root/my_code
 ENV DISPLAY=:99

@@ -1,0 +1,114 @@
+{
+  "backend": "crazysim",
+  "mode": "distributed",
+  "seed": 1,
+  "delay": 2,
+  "faults": 2,
+  "ticks": 174,
+  "tick_seconds": 0.1,
+  "inspected": 12,
+  "total": 12,
+  "survivors": [
+    2,
+    4
+  ],
+  "conflicts": 0,
+  "missing_deliveries": 0,
+  "invalid_assignments": [],
+  "false_suspicions": [],
+  "consistent": true,
+  "complete": true,
+  "failures": {
+    "1": {
+      "crash_tick": 45,
+      "detection_ticks": 6,
+      "reconfiguration_ticks": 9,
+      "recovery_ticks": 15,
+      "detection_wall_s": 0.6,
+      "reconfiguration_wall_s": 0.9,
+      "recovery_wall_s": 1.5
+    },
+    "3": {
+      "crash_tick": 48,
+      "detection_ticks": 5,
+      "reconfiguration_ticks": 7,
+      "recovery_ticks": 12,
+      "detection_wall_s": 0.5,
+      "reconfiguration_wall_s": 0.7,
+      "recovery_wall_s": 1.2
+    }
+  },
+  "broadcast_ticks": 6,
+  "final_plan": [
+    1,
+    [
+      2,
+      4
+    ],
+    [
+      1,
+      2,
+      3,
+      4,
+      2,
+      2,
+      4,
+      4,
+      2,
+      2,
+      4,
+      4
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        11,
+        4
+      ]
+    ]
+  ],
+  "mission_wall_s": 17.401
+}

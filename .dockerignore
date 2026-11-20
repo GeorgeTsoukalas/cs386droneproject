@@ -1,3 +1,5 @@
 *
 !Dockerfile
 !start-simulator.sh
+!viewer.patch
+!swarm_viewer.py
