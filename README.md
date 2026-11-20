@@ -6,6 +6,11 @@ CrazySim runs Crazyflie firmware in the loop with MuJoCo physics. The Docker set
 
 Four agent processes inspect 12 predefined locations in one MuJoCo world. Each agent initially owns three locations. If an agent crashes, the survivors detect its missing heartbeats, atomically deliver a membership change, and take over its unfinished work. An inspection requires two distinct pose samples within 15 cm of the station at the drone’s inspection altitude.
 
+The following videos pair recorded MuJoCo flights with a replay of the simulator’s seeded message schedule. The mission clock shows when each heartbeat timeout, relay, and commit happens.
+
+- D2’s last inspection reaches only D3. Watch D3 relay the report and the survivors commit it before reassigning station 9. [Single-crash protocol walkthrough (42 s, MP4)](evaluation/videos/single-crash-protocol.mp4)
+- D1 and D3 crash 0.3 seconds apart. Watch their heartbeats stop and the two survivors complete three broadcast rounds before taking over four stations. [Two-crash protocol walkthrough (48 s, MP4)](evaluation/videos/two-crash-protocol.mp4)
+
 From the repository root, start the four-drone world and run the D2 crash scenario. Open the [browser viewer](http://localhost:6080/vnc.html?autoconnect=true&resize=scale) to watch. The mission starts once all four firmware pose streams are available.
 
 ```sh
