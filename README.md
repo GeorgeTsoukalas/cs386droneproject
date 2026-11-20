@@ -2,7 +2,31 @@
 
 CrazySim runs Crazyflie firmware in the loop with MuJoCo physics. The Docker setup is based on the course's Apple Silicon example and renders the simulator in a browser through noVNC.
 
-## Start the simulator
+## Four-drone fault-tolerant inspection
+
+Four agent processes inspect 12 predefined locations in one MuJoCo world. Each agent initially owns three locations. If an agent crashes, the survivors detect its missing heartbeats, atomically deliver a membership change, and take over its unfinished work. An inspection requires two distinct pose samples within 15 cm of the station at the drone’s inspection altitude.
+
+From the repository root, start the four-drone world and run the D2 crash scenario. Open the [browser viewer](http://localhost:6080/vnc.html?autoconnect=true&resize=scale) to watch. The mission starts once all four firmware pose streams are available.
+
+```sh
+SIMULATOR_DRONES=4 docker compose up -d --build --wait
+docker compose exec -T -w /root/my_code simulator python3 -m swarm.mission --backend crazysim --crash 2:60:1 --trace flight.jsonl --summary flight.json
+```
+
+D2 crashes at tick 60, about six seconds after mission start. Its last broadcast can reach one peer. The viewer labels each drone and colors each unfinished station by owner. Completed stations turn gray. Watch for the suspects, the committed membership `(1, 3, 4)`, new station owners and 12 completed inspections. The supervisor lands the failed drone using its dedicated flight link. For a fresh trial, run `SIMULATOR_DRONES=4 docker compose up -d --force-recreate --wait`, choose new output filenames, and omit `--crash` for a healthy mission. Stop with `docker compose down`.
+
+The same protocol also runs in accelerated logical time with Python 3.9+ and the standard library. Try one failure, two overlapping failures, or the reproducible experiment matrix.
+
+```sh
+python3 -m swarm.mission --crash 2:12:1
+python3 -m swarm.mission --faults 2 --crash 2:12:1 --crash 3:14:1
+python3 -m unittest discover -s tests -v
+python3 -m swarm.evaluate trials.csv
+```
+
+[Protocol, assumptions, metrics and measured results](evaluation/REPORT.md) · [Trial data](evaluation/model-trials.csv)
+
+## Start the single-drone simulator
 
 Start Docker Desktop. From the repository root, run:
 

@@ -1,0 +1,136 @@
+scenario,mode,seed,delay_ticks,complete,ticks,inspected,consistent,conflicts,missing_deliveries,false_suspicions,atomic_delivery_ticks,detection_ticks,reconfiguration_ticks,recovery_ticks
+healthy,distributed,1,1,True,48,12,True,0,0,0,2,,,
+healthy,distributed,2,1,True,48,12,True,0,0,0,2,,,
+healthy,distributed,3,1,True,48,12,True,0,0,0,2,,,
+healthy,distributed,4,1,True,48,12,True,0,0,0,2,,,
+healthy,distributed,5,1,True,48,12,True,0,0,0,2,,,
+healthy,distributed,1,2,True,56,12,True,0,0,0,4,,,
+healthy,distributed,2,2,True,56,12,True,0,0,0,4,,,
+healthy,distributed,3,2,True,56,12,True,0,0,0,4,,,
+healthy,distributed,4,2,True,56,12,True,0,0,0,4,,,
+healthy,distributed,5,2,True,56,12,True,0,0,0,4,,,
+healthy,distributed,1,4,True,80,12,True,0,0,0,8,,,
+healthy,distributed,2,4,True,80,12,True,0,0,0,8,,,
+healthy,distributed,3,4,True,80,12,True,0,0,0,8,,,
+healthy,distributed,4,4,True,80,12,True,0,0,0,8,,,
+healthy,distributed,5,4,True,80,12,True,0,0,0,8,,,
+healthy,central,1,1,True,48,12,True,0,0,0,2,,,
+healthy,central,2,1,True,48,12,True,0,0,0,2,,,
+healthy,central,3,1,True,48,12,True,0,0,0,2,,,
+healthy,central,4,1,True,48,12,True,0,0,0,2,,,
+healthy,central,5,1,True,48,12,True,0,0,0,2,,,
+healthy,central,1,2,True,56,12,True,0,0,0,4,,,
+healthy,central,2,2,True,56,12,True,0,0,0,4,,,
+healthy,central,3,2,True,56,12,True,0,0,0,4,,,
+healthy,central,4,2,True,56,12,True,0,0,0,4,,,
+healthy,central,5,2,True,56,12,True,0,0,0,4,,,
+healthy,central,1,4,True,80,12,True,0,0,0,8,,,
+healthy,central,2,4,True,80,12,True,0,0,0,8,,,
+healthy,central,3,4,True,80,12,True,0,0,0,8,,,
+healthy,central,4,4,True,80,12,True,0,0,0,8,,,
+healthy,central,5,4,True,80,12,True,0,0,0,8,,,
+early D2,distributed,1,1,True,80,12,True,0,0,0,2,4,3,7
+early D2,distributed,2,1,True,80,12,True,0,0,0,2,4,3,7
+early D2,distributed,3,1,True,80,12,True,0,0,0,2,4,3,7
+early D2,distributed,4,1,True,80,12,True,0,0,0,2,4,3,7
+early D2,distributed,5,1,True,80,12,True,0,0,0,2,4,3,7
+early D2,distributed,1,2,True,92,12,True,0,0,0,4,5,6,11
+early D2,distributed,2,2,True,92,12,True,0,0,0,4,5,6,11
+early D2,distributed,3,2,True,92,12,True,0,0,0,4,5,6,11
+early D2,distributed,4,2,True,92,12,True,0,0,0,4,5,6,11
+early D2,distributed,5,2,True,92,12,True,0,0,0,4,5,6,11
+early D2,distributed,1,4,True,120,12,True,0,0,0,8,7,8,15
+early D2,distributed,2,4,True,136,12,True,0,0,0,8,8,15,23
+early D2,distributed,3,4,True,136,12,True,0,0,0,8,8,15,23
+early D2,distributed,4,4,True,120,12,True,0,0,0,8,7,8,15
+early D2,distributed,5,4,True,136,12,True,0,0,0,8,8,15,23
+partial D2,distributed,1,1,True,90,12,True,0,0,0,2,3,3,6
+partial D2,distributed,2,1,True,90,12,True,0,0,0,2,3,3,6
+partial D2,distributed,3,1,True,90,12,True,0,0,0,2,3,3,6
+partial D2,distributed,4,1,True,90,12,True,0,0,0,2,3,3,6
+partial D2,distributed,5,1,True,90,12,True,0,0,0,2,3,3,6
+partial D2,distributed,1,2,True,104,12,True,0,0,0,4,4,4,8
+partial D2,distributed,2,2,True,104,12,True,0,0,0,4,4,4,8
+partial D2,distributed,3,2,True,104,12,True,0,0,0,4,4,4,8
+partial D2,distributed,4,2,True,104,12,True,0,0,0,4,4,4,8
+partial D2,distributed,5,2,True,104,12,True,0,0,0,4,4,4,8
+partial D2,distributed,1,4,True,120,12,True,0,0,0,8,7,13,20
+partial D2,distributed,2,4,True,120,12,True,0,0,0,8,7,13,20
+partial D2,distributed,3,4,True,120,12,True,0,0,0,8,8,12,20
+partial D2,distributed,4,4,True,120,12,True,0,0,0,8,8,12,20
+partial D2,distributed,5,4,True,120,12,True,0,0,0,8,8,12,20
+late D2,distributed,1,1,True,60,12,True,0,0,0,2,4,3,7
+late D2,distributed,2,1,True,60,12,True,0,0,0,2,4,3,7
+late D2,distributed,3,1,True,60,12,True,0,0,0,2,4,3,7
+late D2,distributed,4,1,True,60,12,True,0,0,0,2,4,3,7
+late D2,distributed,5,1,True,60,12,True,0,0,0,2,4,3,7
+late D2,distributed,1,2,True,68,12,True,0,0,0,4,5,4,9
+late D2,distributed,2,2,True,68,12,True,0,0,0,4,5,4,9
+late D2,distributed,3,2,True,68,12,True,0,0,0,4,5,4,9
+late D2,distributed,4,2,True,68,12,True,0,0,0,4,5,4,9
+late D2,distributed,5,2,True,68,12,True,0,0,0,4,5,4,9
+late D2,distributed,1,4,True,104,12,True,0,0,0,8,9,12,21
+late D2,distributed,2,4,True,104,12,True,0,0,0,8,7,14,21
+late D2,distributed,3,4,True,104,12,True,0,0,0,8,7,14,21
+late D2,distributed,4,4,True,104,12,True,0,0,0,8,8,13,21
+late D2,distributed,5,4,True,104,12,True,0,0,0,8,7,14,21
+leader D1,distributed,1,1,True,76,12,True,0,0,0,2,3,3,6
+leader D1,distributed,2,1,True,76,12,True,0,0,0,2,3,3,6
+leader D1,distributed,3,1,True,76,12,True,0,0,0,2,3,3,6
+leader D1,distributed,4,1,True,76,12,True,0,0,0,2,3,3,6
+leader D1,distributed,5,1,True,76,12,True,0,0,0,2,3,3,6
+leader D1,distributed,1,2,True,80,12,True,0,0,0,4,4,4,8
+leader D1,distributed,2,2,True,80,12,True,0,0,0,4,4,4,8
+leader D1,distributed,3,2,True,80,12,True,0,0,0,4,4,4,8
+leader D1,distributed,4,2,True,80,12,True,0,0,0,4,4,4,8
+leader D1,distributed,5,2,True,80,12,True,0,0,0,4,4,4,8
+leader D1,distributed,1,4,True,128,12,True,0,0,0,8,6,14,20
+leader D1,distributed,2,4,True,128,12,True,0,0,0,8,6,14,20
+leader D1,distributed,3,4,True,128,12,True,0,0,0,8,7,13,20
+leader D1,distributed,4,4,True,128,12,True,0,0,0,8,7,13,20
+leader D1,distributed,5,4,True,128,12,True,0,0,0,8,8,12,20
+leader D1,central,1,1,False,800,1,True,0,0,0,2,3,,
+leader D1,central,2,1,False,800,1,True,0,0,0,2,3,,
+leader D1,central,3,1,False,800,1,True,0,0,0,2,3,,
+leader D1,central,4,1,False,800,1,True,0,0,0,2,3,,
+leader D1,central,5,1,False,800,1,True,0,0,0,2,3,,
+leader D1,central,1,2,False,800,0,True,0,0,0,,4,,
+leader D1,central,2,2,False,800,0,True,0,0,0,,4,,
+leader D1,central,3,2,False,800,0,True,0,0,0,,4,,
+leader D1,central,4,2,False,800,0,True,0,0,0,,4,,
+leader D1,central,5,2,False,800,0,True,0,0,0,,4,,
+leader D1,central,1,4,False,800,0,True,0,0,0,,6,,
+leader D1,central,2,4,False,800,0,True,0,0,0,,7,,
+leader D1,central,3,4,False,800,0,True,0,0,0,,7,,
+leader D1,central,4,4,False,800,0,True,0,0,0,,7,,
+leader D1,central,5,4,False,800,0,True,0,0,0,,7,,
+two crashes,distributed,1,1,True,114,12,True,0,0,0,3,3,4,7
+two crashes,distributed,2,1,True,114,12,True,0,0,0,3,3,4,7
+two crashes,distributed,3,1,True,114,12,True,0,0,0,3,3,4,7
+two crashes,distributed,4,1,True,114,12,True,0,0,0,3,3,4,7
+two crashes,distributed,5,1,True,114,12,True,0,0,0,3,3,4,7
+two crashes,distributed,1,2,True,132,12,True,0,0,0,6,5,11,16
+two crashes,distributed,2,2,True,132,12,True,0,0,0,6,4,8,12
+two crashes,distributed,3,2,True,180,12,True,0,0,0,6,4,8,12
+two crashes,distributed,4,2,True,132,12,True,0,0,0,6,5,11,16
+two crashes,distributed,5,2,True,132,12,True,0,0,0,6,4,8,12
+two crashes,distributed,1,4,True,192,12,True,0,0,0,12,7,17,24
+two crashes,distributed,2,4,True,192,12,True,0,0,0,12,7,17,24
+two crashes,distributed,3,4,True,192,12,True,0,0,0,12,9,15,24
+two crashes,distributed,4,4,True,192,12,True,0,0,0,12,9,16,24
+two crashes,distributed,5,4,True,192,12,True,0,0,0,12,8,16,24
+three crashes,distributed,1,1,True,240,12,True,0,0,0,4,5,7,12
+three crashes,distributed,2,1,True,240,12,True,0,0,0,4,5,7,12
+three crashes,distributed,3,1,True,240,12,True,0,0,0,4,3,7,10
+three crashes,distributed,4,1,True,240,12,True,0,0,0,4,3,9,12
+three crashes,distributed,5,1,True,240,12,True,0,0,0,4,5,7,12
+three crashes,distributed,1,2,True,344,12,True,0,0,0,8,5,13,18
+three crashes,distributed,2,2,True,344,12,True,0,0,0,8,4,16,20
+three crashes,distributed,3,2,True,344,12,True,0,0,0,8,7,13,18
+three crashes,distributed,4,2,True,344,12,True,0,0,0,8,7,13,18
+three crashes,distributed,5,2,True,344,12,True,0,0,0,8,7,11,18
+three crashes,distributed,1,4,True,464,12,True,0,0,0,16,9,29,36
+three crashes,distributed,2,4,True,464,12,True,0,0,0,16,11,28,36
+three crashes,distributed,3,4,True,464,12,True,0,0,0,16,9,27,36
+three crashes,distributed,4,4,True,464,12,True,0,0,0,16,9,28,36
+three crashes,distributed,5,4,True,464,12,True,0,0,0,16,11,28,36

@@ -1,0 +1,99 @@
+{
+  "backend": "crazysim",
+  "mode": "distributed",
+  "seed": 1,
+  "delay": 2,
+  "faults": 1,
+  "ticks": 100,
+  "tick_seconds": 0.1,
+  "inspected": 12,
+  "total": 12,
+  "survivors": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "conflicts": 0,
+  "missing_deliveries": 0,
+  "invalid_assignments": [],
+  "false_suspicions": [],
+  "consistent": true,
+  "complete": true,
+  "failures": {},
+  "broadcast_ticks": 4,
+  "final_plan": [
+    0,
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      1,
+      2,
+      3,
+      4,
+      1,
+      2,
+      3,
+      4,
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        10,
+        3
+      ],
+      [
+        11,
+        4
+      ]
+    ]
+  ],
+  "mission_wall_s": 10.001
+}
