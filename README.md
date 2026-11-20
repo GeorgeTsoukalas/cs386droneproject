@@ -1,1 +1,73 @@
-# cs386droneproject
+# CS386 drone project
+
+CrazySim runs Crazyflie firmware in the loop with MuJoCo physics. The Docker setup is based on the course's Apple Silicon example and renders the simulator in a browser through noVNC.
+
+## Start the simulator
+
+Start Docker Desktop. From the repository root, run:
+
+```sh
+docker compose up -d --build
+docker compose logs -f simulator
+```
+
+The first build downloads dependencies and compiles the firmware. Wait for the logs to report that MuJoCo is starting, then open the [simulator viewer](http://localhost:6080/vnc.html?autoconnect=true&resize=scale). Press Ctrl+C in the terminal to stop following the logs and leave the simulator running.
+
+## Check telemetry and run a flight
+
+Run demo 3 to confirm that the Python client can receive pose telemetry. It prints estimated position and yaw for about five seconds.
+
+```sh
+docker compose exec -T -w /root/my_code simulator python3 demo.py 3
+```
+
+Run demo 7 to command a takeoff to 0.5 m, hover for three seconds, and land.
+
+```sh
+docker compose exec -T -w /root/my_code simulator python3 demo.py 7
+```
+
+Watch the flight in the viewer. The demo prints the sample count and altitude range, then writes `trajectory.csv` to the repository root. The CSV contains the firmware log timestamp and estimated `x`, `y`, and `z` positions in meters. Check that `z` rises during takeoff and falls during landing. Each successful recording replaces the previous CSV.
+
+## Choose a demo
+
+Replace `7` in the command above with one of these values.
+
+| Argument | Behavior |
+| --- | --- |
+| `list` | Lists the available demos |
+| `1` | Connects and prints firmware, log, and parameter information |
+| `2` | Reads firmware parameters and enables the high-level commander |
+| `3` | Streams position and yaw with synchronous logging |
+| `4` | Streams velocity with callback-based logging |
+| `5` | Flies relative moves using `MotionCommander` |
+| `6` | Flies absolute waypoints using `PositionHlCommander` |
+| `7` | Flies a hover and records the estimated trajectory |
+
+## Run your own Python script
+
+Save your script in the repository root. Compose mounts that directory at `/root/my_code`, so you can edit scripts on the host and run them inside the container.
+
+```sh
+docker compose exec -T -w /root/my_code simulator python3 my_script.py
+```
+
+Call `cflib.crtp.init_drivers()` before opening a connection. Use `udp://127.0.0.1:19850` as the URI inside the simulator container. Demo 3 in `demo.py` shows how to open the connection and subscribe to telemetry.
+
+## Headless mode and shutdown
+
+For telemetry or flight tests without the MuJoCo viewer, run:
+
+```sh
+SIMULATOR_HEADLESS=1 docker compose up -d --build
+```
+
+Run `docker compose up -d` to return to viewer mode, or `docker compose down` to stop the simulator.
+
+## Troubleshooting
+
+- If Docker reports a daemon connection error, check that Docker Desktop is running and that your terminal can run `docker info`.
+- If the browser or telemetry command cannot connect, check `docker compose ps` and `docker compose logs --tail=100 simulator` for startup errors.
+- If port `6080` is already in use, stop the other service or change the published port in `compose.yaml` and use that port in the viewer URL.
+
+[CrazySim source and simulator documentation](https://github.com/gtfactslab/CrazySim)
