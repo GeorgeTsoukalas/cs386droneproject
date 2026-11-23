@@ -1,0 +1,5 @@
+\section{Extensions to a More General Setting}
+
+For larger swarms, all-to-all relaying raises communication costs. A follow-up could measure message volume and recovery latency as the swarm grows and test whether hierarchical coordination preserves agreement. Replicas could also use shared estimates of travel distance, battery level, and sensor capability to assign tasks.
+
+Physical drones introduce wireless loss, partitions, and independent clocks. If delays exceed the bound, a timeout can mistake a slow peer for a crash. Under partial synchrony, quorum-based agreement could preserve consistent ownership, with progress requiring enough replicas to communicate. Hardware experiments could test recovery under these conditions.

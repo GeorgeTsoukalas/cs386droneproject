@@ -1,0 +1,46 @@
+\section{Evaluation and Results}
+
+We measured detection from crash to first suspicion, reconfiguration from first suspicion to the last survivor's membership commit, and mission time from start to final inspection commit. We checked consistency by comparing commit-history hashes and checking for unfinished stations assigned to removed agents.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Firmware-in-the-loop flight & Detection (s) & Reconfiguration (s) & Stations & Mission (s) \\
+\midrule
+Healthy & --- & --- & 12/12 & 10.0 \\
+D2 crash & 0.4 & 0.4 & 12/12 & 12.0 \\
+D1 and D3 crash & 0.6 / 0.5 & 0.9 / 0.7 & 12/12 & 17.4 \\
+\bottomrule
+\end{tabular}
+\caption{Three recorded Crazyflie flights. The paired times in the last row refer to D1 and D3, respectively. Mission time excludes startup and landing.}
+\label{tab:flights}
+\end{table}
+
+In the single-crash flight, D2 sent its station~5 result only to D3 before crashing at 6.0~s. D3 relayed the report, all three survivors committed it at 6.4~s, and the survivors assigned D2's remaining station to D1 at 6.8~s. In the two-crash flight, D2 and D4 agreed on the new membership at 6.0~s and took over four unfinished stations. All three recorded flights completed the mission, as shown in Table~\ref{tab:flights}. Figure~\ref{fig:timeline} shows the sequence from the partial broadcast to mission completion.
+
+The accelerated experiments ran the same agent protocol with a kinematic position model. Seven distributed scenarios used five routing seeds at each of three delay bounds. All 105 distributed trials completed with no conflicting commit histories, missed deliveries, or false suspicions. These trials included crashes early and late in the mission, a partial broadcast, and scenarios with up to three crashes. A fixed-sequencer baseline completed all 15 healthy trials and timed out in all 15 trials where its sequencer crashed. The distributed protocol completed all 15 trials under that same crash scenario. Across the three delay bounds, healthy distributed runs finished in 4.8--8.0 model seconds. Under three crashes they finished in 24.0--46.4 model seconds, with one surviving drone (Figure~\ref{fig:performance}).
+
+In the partial-broadcast scenario, total recovery took 0.6, 0.8, and 2.0 model seconds at one-way delay bounds of 100, 200, and 400~ms, respectively. At 400~ms, median detection was 0.8~s and median reconfiguration was 1.2~s (Figure~\ref{fig:latency}). A larger configured delay bound increases both the heartbeat timeout and the length of a broadcast slot. The \href{https://github.com/GeorgeTsoukalas/cs386droneproject/blob/f62e881/evaluation/REPORT.md}{project evaluation report} links the trial data and flight traces.
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=3,width=.88\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Recovery timeline for the single-crash firmware-in-the-loop flight. D3 relays D2's last inspection result. The survivors commit the result before reassigning station~9.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=2,width=.88\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Accelerated mission performance. Panel A shows the median and full range across 15 distributed trials per scenario. Panel B compares completion rates for the distributed protocol and the fixed-sequencer baseline.}
+\label{fig:performance}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=1,width=.50\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Recovery latency after the partial D2 broadcast in the accelerated model. Markers show medians and whiskers span the minimum to maximum across five routing seeds at each delay bound.}
+\label{fig:latency}
+\end{figure}
