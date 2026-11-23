@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{evaluation/publication/}}
+\usepackage[hidelinks]{hyperref}
+
+\title{CS 386C Final Project Report\\[0.35em]
+\large Fault-Tolerant Inspection with a Crazyflie Swarm}
+\author{George Tsoukalas, Anirudh Khatry}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+This project demonstrates how a team of drones can finish an inspection mission when some of its members crash. Four simulated Crazyflie drones start with three inspection stations each. If a drone stops during the mission, the surviving drones must detect its absence, agree on which stations it already inspected, and redistribute its unfinished work. The coordination problem is most visible when a drone crashes partway through sending an inspection result. Some survivors may initially know about the inspection while others do not. Acting on these different local views could lead to conflicting assignments or unnecessary repeat visits.
+
+We applied three course concepts to this problem. Heartbeat timeouts provide failure detection under a known message-delay bound. Synchronous atomic broadcast lets survivors deliver the same updates in the same order. Replicated state and deterministic reconfiguration turn those ordered updates into a common membership view and task allocation. We implemented these mechanisms in four separate agent processes and evaluated them in a Crazyflie firmware-in-the-loop simulator and in repeated accelerated trials.
+
+\section{Design and Implementation}
+
+\paragraph{Mission and failure model.}
+Each agent keeps its own copy of the membership view, station ownership, and completed inspections. The firmware-in-the-loop setup runs four Crazyflie firmware instances in a shared MuJoCo world. An inspection counts when the assigned drone produces two successive distinct pose samples within 15~cm of its target. Each drone flies in its own altitude lane, so a replacement visits the same horizontal location at its own inspection altitude. The harness supplies a shared logical clock, routes messages, and injects crash-stop failures by terminating an agent process. It can terminate a sender after forwarding its broadcast to only a subset of recipients. After terminating an agent, the harness uses a separate flight link to land that simulated vehicle. The protocol assumes reliable point-to-point links with one-way delay bounded by $\Delta$ logical ticks and a configured crash bound $f$.
+
+\paragraph{Failure detection.}
+Each active agent broadcasts an \texttt{ALIVE} message every two ticks. A survivor suspects a peer when more than $2+\Delta$ ticks have elapsed since it last heard from that peer. The survivor proposes removing the missing peer in an atomic broadcast slot. A local timeout leaves the committed membership unchanged until the proposal is delivered.
+
+\paragraph{Synchronous atomic broadcast.}
+Each slot consists of $f+1$ rounds of $\Delta$ ticks. Agents send their own proposals in the first round and relay the union of the proposals they know in later rounds. At the slot boundary, they deliver the accumulated proposals in a deterministic order. Under the assumed delay and crash bounds, leaving a proposal known to only some surviving agents at the delivery boundary would require a sender to crash while forwarding it in every round. This would take more than $f$ crashes. The survivors therefore deliver the same proposals in the same order. A proposal that reaches no surviving relay may be lost, in which case the unfinished inspection can be retried.
+
+\paragraph{Membership and reassignment.}
+Each replica applies valid inspection completions before processing removals in the same slot. This lets a late report from the previous owner count before the surviving agents redistribute work. The replicas then remove the failed agents and assign orphaned stations in station order to the surviving agent with the fewest unfinished stations, breaking ties by drone ID. Since the replicas start with the same plan and apply the same ordered updates, they compute the same membership and assignment independently. The safety property is agreement on the committed history and one committed owner per unfinished station. A physical visit may repeat if the corresponding completion report is lost in a crash.
+
+\section{Evaluation and Results}
+
+We measured detection from crash to first suspicion, reconfiguration from first suspicion to the last survivor's membership commit, and mission time from start to final inspection commit. We checked consistency by comparing commit-history hashes and checking for unfinished stations assigned to removed agents.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Firmware-in-the-loop flight & Detection (s) & Reconfiguration (s) & Stations & Mission (s) \\
+\midrule
+Healthy & --- & --- & 12/12 & 10.0 \\
+D2 crash & 0.4 & 0.4 & 12/12 & 12.0 \\
+D1 and D3 crash & 0.6 / 0.5 & 0.9 / 0.7 & 12/12 & 17.4 \\
+\bottomrule
+\end{tabular}
+\caption{Three recorded Crazyflie flights. The paired times in the last row refer to D1 and D3, respectively. Mission time excludes startup and landing.}
+\label{tab:flights}
+\end{table}
+
+In the single-crash flight, D2 sent its station~5 result only to D3 before crashing at 6.0~s. D3 relayed the report, all three survivors committed it at 6.4~s, and the survivors assigned D2's remaining station to D1 at 6.8~s. In the two-crash flight, D2 and D4 agreed on the new membership at 6.0~s and took over four unfinished stations. All three recorded flights completed the mission, as shown in Table~\ref{tab:flights}. Figure~\ref{fig:timeline} shows the sequence from the partial broadcast to mission completion.
+
+The accelerated experiments ran the same agent protocol with a kinematic position model. Seven distributed scenarios used five routing seeds at each of three delay bounds. All 105 distributed trials completed with no conflicting commit histories, missed deliveries, or false suspicions. These trials included crashes early and late in the mission, a partial broadcast, and scenarios with up to three crashes. A fixed-sequencer baseline completed all 15 healthy trials and timed out in all 15 trials where its sequencer crashed. The distributed protocol completed all 15 trials under that same crash scenario. Across the three delay bounds, healthy distributed runs finished in 4.8--8.0 model seconds. Under three crashes they finished in 24.0--46.4 model seconds, with one surviving drone (Figure~\ref{fig:performance}).
+
+In the partial-broadcast scenario, total recovery took 0.6, 0.8, and 2.0 model seconds at one-way delay bounds of 100, 200, and 400~ms, respectively. At 400~ms, median detection was 0.8~s and median reconfiguration was 1.2~s (Figure~\ref{fig:latency}). A larger configured delay bound increases both the heartbeat timeout and the length of a broadcast slot. The \href{https://github.com/GeorgeTsoukalas/cs386droneproject/blob/f62e881/evaluation/REPORT.md}{project evaluation report} links the trial data and flight traces.
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=3,width=.88\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Recovery timeline for the single-crash firmware-in-the-loop flight. D3 relays D2's last inspection result. The survivors commit the result before reassigning station~9.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=2,width=.88\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Accelerated mission performance. Panel A shows the median and full range across 15 distributed trials per scenario. Panel B compares completion rates for the distributed protocol and the fixed-sequencer baseline.}
+\label{fig:performance}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=1,width=.50\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Recovery latency after the partial D2 broadcast in the accelerated model. Markers show medians and whiskers span the minimum to maximum across five routing seeds at each delay bound.}
+\label{fig:latency}
+\end{figure}
+
+\section{Extensions to a More General Setting}
+
+For larger swarms, all-to-all relaying raises communication costs. A follow-up could measure message volume and recovery latency as the swarm grows and test whether hierarchical coordination preserves agreement. Replicas could also use shared estimates of travel distance, battery level, and sensor capability to assign tasks.
+
+Physical drones introduce wireless loss, partitions, and independent clocks. If delays exceed the bound, a timeout can mistake a slow peer for a crash. Under partial synchrony, quorum-based agreement could preserve consistent ownership, with progress requiring enough replicas to communicate. Hardware experiments could test recovery under these conditions.
+
+\end{document}
