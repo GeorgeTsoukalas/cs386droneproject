@@ -1,6 +1,6 @@
 \section{Evaluation and Results}
 
-We measured detection from crash to first suspicion, reconfiguration from first suspicion to the last survivor's membership commit, and mission time from start to final inspection commit. We checked consistency by comparing commit-history hashes and checking for unfinished stations assigned to removed agents.
+Detection time measures how quickly recovery starts, from the crash to the first suspicion. Reconfiguration time runs from that suspicion to the last survivor committing the new membership and assignments. To check agreement, we compared hashes covering the ordered proposals and resulting plan at each slot, and checked that no unfinished station remained assigned to a removed agent. Mission completion verifies that all 12 stations were ultimately credited.
 
 \begin{table}[htbp]
 \centering
@@ -18,7 +18,7 @@ D1 and D3 crash & 0.6 / 0.5 & 0.9 / 0.7 & 12/12 & 17.4 \\
 \label{tab:flights}
 \end{table}
 
-In the single-crash flight, D2 sent its station~5 result only to D3 before crashing at 6.0~s. D3 relayed the report, all three survivors committed it at 6.4~s, and the survivors assigned D2's remaining station to D1 at 6.8~s. In the two-crash flight, D2 and D4 agreed on the new membership at 6.0~s and took over four unfinished stations. All three recorded flights completed the mission, as shown in Table~\ref{tab:flights}. Figure~\ref{fig:timeline} shows the sequence from the partial broadcast to mission completion.
+In the single-crash flight, D2 crashed at 6.0~s after sending the station~5 report only to D3. D3 relayed it, so all three survivors credited station~5 at 6.4~s. At 6.8~s they agreed that only station~9 still needed a new owner and assigned it to D1, who completed it. This trace shows how the protocol preserves a relayed completion and finishes the failed agent's outstanding work (Figure~\ref{fig:timeline}). In the two-crash flight, D2 and D4 agreed on the new membership at 6.0~s and took over four unfinished stations.
 
 The accelerated experiments ran the same agent protocol with a kinematic position model. Seven distributed scenarios used five routing seeds at each of three delay bounds. All 105 distributed trials completed with no conflicting commit histories, missed deliveries, or false suspicions. These trials included crashes early and late in the mission, a partial broadcast, and scenarios with up to three crashes. A fixed-sequencer baseline completed all 15 healthy trials and timed out in all 15 trials where its sequencer crashed. The distributed protocol completed all 15 trials under that same crash scenario. Across the three delay bounds, healthy distributed runs finished in 4.8--8.0 model seconds. Under three crashes they finished in 24.0--46.4 model seconds, with one surviving drone (Figure~\ref{fig:performance}).
 
