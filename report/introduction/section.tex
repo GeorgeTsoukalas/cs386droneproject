@@ -1,5 +1,12 @@
 \section{Introduction}
 
-This project demonstrates how a team of drones can finish an inspection mission when some of its members crash. Four simulated Crazyflie drones start with three inspection stations each. If a drone stops during the mission, the surviving drones must detect its absence, agree on which stations it already inspected, and redistribute its unfinished work. The coordination problem is most visible when a drone crashes partway through sending an inspection result. Some survivors may initially know about the inspection while others do not. Acting on these different local views could lead to conflicting assignments or unnecessary repeat visits.
+Four simulated Crazyflie drones start with three inspection stations each. If one drone crashes, the others must detect its absence, agree on which stations it inspected, and reassign its unfinished work. A \emph{partial broadcast} occurs when a sender crashes after sending copies of a message to some peers but before sending them to the rest. In one recorded run, D2 inspected station~5 but sent its completion report only to D3 before crashing. If the survivors used only the reports they received directly, D3 would count station~5 as complete and the others would still count it as unfinished. D3 relayed the report, and all survivors credited the inspection before reassigning D2's unfinished work.
 
-We applied three course concepts to this problem. Heartbeat timeouts provide failure detection under a known message-delay bound. Synchronous atomic broadcast lets survivors deliver the same updates in the same order. Replicated state and deterministic reconfiguration turn those ordered updates into a common membership view and task allocation. We implemented these mechanisms in four separate agent processes and evaluated them in a Crazyflie firmware-in-the-loop simulator and in repeated accelerated trials.
+We use three concepts from class to coordinate recovery.
+\begin{enumerate}
+  \item \textbf{Heartbeat timeouts.} A drone that stops hearing from a peer proposes removing it from the active group.
+  \item \textbf{Synchronous atomic broadcast.} The surviving drones commit the same inspection reports and membership changes in the same order.
+  \item \textbf{Group membership and replicated state.} The survivors agree on which drones are still active. Each applies the same committed updates and assignment rule to compute a common inspection plan.
+\end{enumerate}
+We implemented these mechanisms in four separate agent processes and evaluated them in a Crazyflie firmware-in-the-loop simulator and in repeated accelerated trials.
+The implementation is available in the \href{https://github.com/GeorgeTsoukalas/cs386droneproject}{project's GitHub repository}.

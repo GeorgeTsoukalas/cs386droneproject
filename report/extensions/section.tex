@@ -1,5 +1,10 @@
 \section{Extensions to a More General Setting}
 
-For larger swarms, all-to-all relaying raises communication costs. A follow-up could measure message volume and recovery latency as the swarm grows and test whether hierarchical coordination preserves agreement. Replicas could also use shared estimates of travel distance, battery level, and sensor capability to assign tasks.
+\paragraph{Fewer relays.}
+Our agents relay proposals to every peer in each forwarding round, even in a healthy run. Cristian's lazy forwarding protocol skips relays when receipt on a sufficiently high-numbered broadcast channel shows that further forwarding is unnecessary. With redundant broadcast channels, it sends only $f+1$ messages per broadcast in the absence of faults~\cite{cristian1990}. Our links are point-to-point, so receipt by one peer does not provide the same evidence about the others. An adaptation would need another way to establish who received a proposal before skipping a relay.
 
-Physical drones introduce wireless loss, partitions, and independent clocks. If delays exceed the bound, a timeout can mistake a slow peer for a crash. Under partial synchrony, quorum-based agreement could preserve consistent ownership, with progress requiring enough replicas to communicate. Hardware experiments could test recovery under these conditions.
+\paragraph{Unreliable wireless links.}
+A delayed or lost heartbeat can make a live drone look crashed. An extension could require a majority to agree on each new inspection plan. In a four-member voting configuration, reassignment would pause if no group of at least three members could communicate.
+
+\paragraph{Battery limits.}
+The simulator places no battery constraint on reassignment. A distant drone with a low battery may have the smallest workload and still lack the energy to finish the inspection and return. We could use shared battery and position estimates to rule out drones that lack the energy to travel to the station, inspect it, and return with a reserve. The replicas could then choose the closest eligible drone, breaking ties by drone ID.
