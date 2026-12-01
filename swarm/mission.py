@@ -33,8 +33,8 @@ class Audit:
             task, _, xyz = data
             if math.dist(xyz, station(task, drone)) <= RADIUS:
                 self.evidence.add((task, drone))
-        elif kind == 'suspect':
-            self.suspicions[data][drone] = tick
+        elif kind in ('suspect', 'absent'):
+            self.suspicions[data].setdefault(drone, tick)
             if data not in self.crashes:
                 self.false_suspicions.add((drone, data))
         elif kind == 'commit':
@@ -90,9 +90,11 @@ class Audit:
 
 
 def run(*, backend='model', mode='distributed', crashes=(), faults=1, delay=2, seed=1,
-        limit=800, trace=None, verbose=False):
+        limit=800, trace=None, verbose=False, membership="heartbeat"):
     if backend not in ('model', 'crazysim') or mode not in ('distributed', 'central'):
         raise ValueError('Unknown backend or protocol')
+    if membership not in ('heartbeat', 'ring') or (membership == 'ring' and mode != 'distributed'):
+        raise ValueError('Ring membership requires the distributed atomic broadcast mode')
     if faults not in (1, 2, 3) or not 1 <= delay <= 20 or limit < 1:
         raise ValueError('Use 1–3 faults, a 1–20 tick link bound, and a positive tick limit')
     if len(crashes) > faults or len({d for d, t, k in crashes}) != len(crashes):
@@ -120,7 +122,7 @@ def run(*, backend='model', mode='distributed', crashes=(), faults=1, delay=2, s
         if out:
             out.write(json.dumps(dict(tick=tick, wall_s=round(time.monotonic()-started, 4),
                                       drone=drone, event=kind, value=value)) + '\n')
-        if verbose and kind in ('crash', 'suspect', 'inspect'):
+        if verbose and kind in ('crash', 'suspect', 'absent', 'inspect'):
             print(f'{tick:4d}  D{drone}  {kind:8s}  {value}', flush=True)
 
     def crash(drone, tick):
@@ -141,7 +143,7 @@ def run(*, backend='model', mode='distributed', crashes=(), faults=1, delay=2, s
             cflib.crtp.init_drivers()
         for d in DRONES:
             parent, child = ctx.Pipe()
-            p = ctx.Process(target=agent, args=(child, d, delay, faults, mode), name=f'replica-D{d}')
+            p = ctx.Process(target=agent, args=(child, d, delay, faults, mode, membership), name=f'replica-D{d}')
             p.start()
             child.close()
             processes[d], pipes[d] = p, parent
@@ -205,7 +207,8 @@ def run(*, backend='model', mode='distributed', crashes=(), faults=1, delay=2, s
                     and all(d in audit.last and list(audit.last[d][1]) == alive for d in alive)):
                 finished = True
                 break
-        settings = dict(backend=backend, mode=mode, seed=seed, delay=delay, faults=faults)
+        settings = dict(backend=backend, mode=mode, seed=seed, delay=delay, faults=faults,
+                        membership=membership)
         result = audit.summary(tick, alive, finished, settings)
         result['mission_wall_s'] = round(time.monotonic() - started, 3)
         return result
@@ -257,6 +260,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--backend', choices=['model', 'crazysim'], default='model')
     ap.add_argument('--mode', choices=['distributed', 'central'], default='distributed')
+    ap.add_argument('--membership', choices=['heartbeat', 'ring'], default='heartbeat')
     ap.add_argument('--crash', type=crash_spec, action='append', default=[])
     ap.add_argument('--faults', type=int, default=1)
     ap.add_argument('--delay', type=int, default=2, help='maximum one-way delay in ticks')
@@ -269,7 +273,7 @@ def main():
         ap.error('Choose a new summary filename')
     try:
         result = run(backend=args.backend, mode=args.mode, crashes=args.crash, faults=args.faults,
-                     delay=args.delay, seed=args.seed, limit=args.limit, trace=args.trace, verbose=True)
+                     delay=args.delay, seed=args.seed, limit=args.limit, trace=args.trace, verbose=True, membership=args.membership)
     except ValueError as exc:
         ap.error(str(exc))
     encoded = json.dumps(result, indent=2)
