@@ -10,6 +10,7 @@ import random
 import socket
 import time
 
+from .clock import CLOCK_MESSAGES
 from .flight import CrazySim, Model
 from .protocol import DRONES, POINTS, RADIUS, TICK_SECONDS, agent, station
 
@@ -90,7 +91,7 @@ class Audit:
 
 
 def run(*, backend='model', mode='distributed', crashes=(), faults=1, delay=2, seed=1,
-        limit=800, trace=None, verbose=False):
+        limit=800, trace=None, verbose=False, clock_sync=False):
     if backend not in ('model', 'crazysim') or mode not in ('distributed', 'central'):
         raise ValueError('Unknown backend or protocol')
     if faults not in (1, 2, 3) or not 1 <= delay <= 20 or limit < 1:
@@ -103,6 +104,7 @@ def run(*, backend='model', mode='distributed', crashes=(), faults=1, delay=2, s
     schedule = {(d, t): k for d, t, k in crashes}
     batch_ticks = delay * (faults + 1 if mode == 'distributed' else 2)
     rng = random.Random(seed)
+    clock_rng = random.Random(seed) if clock_sync else None
     ctx = mp.get_context('spawn')
     processes, pipes, plants = {}, {}, {}
     alive = list(DRONES)
@@ -141,7 +143,7 @@ def run(*, backend='model', mode='distributed', crashes=(), faults=1, delay=2, s
             cflib.crtp.init_drivers()
         for d in DRONES:
             parent, child = ctx.Pipe()
-            p = ctx.Process(target=agent, args=(child, d, delay, faults, mode), name=f'replica-D{d}')
+            p = ctx.Process(target=agent, args=(child, d, delay, faults, mode, clock_sync), name=f'replica-D{d}')
             p.start()
             child.close()
             processes[d], pipes[d] = p, parent
@@ -190,9 +192,10 @@ def run(*, backend='model', mode='distributed', crashes=(), faults=1, delay=2, s
                 rng.shuffle(peers)
                 cut = schedule.get((d, tick))
                 for kind, recipients, payload in packets:
+                    link_rng = clock_rng if kind in CLOCK_MESSAGES else rng
                     for peer in peers if cut is None else peers[:cut]:
                         if peer in recipients and peer in alive:
-                            arrival = tick + rng.randint(1, delay)
+                            arrival = tick + link_rng.randint(1, delay)
                             pending[arrival][peer].append((kind, d, slot, payload))
                             if cut is not None:
                                 record(tick, d, 'partial_send', (kind, peer, slot, payload))
@@ -257,6 +260,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--backend', choices=['model', 'crazysim'], default='model')
     ap.add_argument('--mode', choices=['distributed', 'central'], default='distributed')
+    ap.add_argument('--clock-sync', action='store_true',
+                    help='run the lecture clock synchronization service alongside the mission')
     ap.add_argument('--crash', type=crash_spec, action='append', default=[])
     ap.add_argument('--faults', type=int, default=1)
     ap.add_argument('--delay', type=int, default=2, help='maximum one-way delay in ticks')
@@ -269,7 +274,7 @@ def main():
         ap.error('Choose a new summary filename')
     try:
         result = run(backend=args.backend, mode=args.mode, crashes=args.crash, faults=args.faults,
-                     delay=args.delay, seed=args.seed, limit=args.limit, trace=args.trace, verbose=True)
+                     delay=args.delay, seed=args.seed, limit=args.limit, trace=args.trace, verbose=True, clock_sync=args.clock_sync)
     except ValueError as exc:
         ap.error(str(exc))
     encoded = json.dumps(result, indent=2)

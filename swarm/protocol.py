@@ -3,6 +3,8 @@ import hashlib
 import json
 import math
 
+from .clock import CLOCK_MESSAGES, ClockSync
+
 DRONES = (1, 2, 3, 4)
 SPAWNS = ((0, 0), (1, 0), (0, 1), (1, 1))
 # Each pass starts with one station per quadrant. All coordinates are world metres.
@@ -52,11 +54,12 @@ class Plan:
 
 
 class Replica:
-    def __init__(self, drone, delay, faults, mode):
+    def __init__(self, drone, delay, faults, mode, clock_sync=False):
         self.drone = drone
         self.delay = delay
         self.rounds = faults + 1 if mode == 'distributed' else 2
         self.mode = mode
+        self.clock = ClockSync(drone, delay) if clock_sync else None
         self.plan = Plan()
         self.last_seen = dict.fromkeys(DRONES, 0)
         self.suspected = set()
@@ -69,10 +72,12 @@ class Replica:
         self.reached = None
 
     def step(self, tick, inbox, sample):
-        events, packets = [], []
+        events, packets, clock_inbox = [], [], []
         for kind, sender, slot, payload in inbox:
             if kind == 'alive':
                 self.last_seen[sender] = tick
+            elif kind in CLOCK_MESSAGES:
+                clock_inbox.append((kind, sender, *payload))
             else:
                 # At the delivery boundary the inbox still belongs to the previous slot.
                 assert slot == (tick - 1) // (self.delay * self.rounds)
@@ -133,11 +138,15 @@ class Replica:
             elif self.drone == 1:
                 self.sealed = True
                 packets.append(('seal', DRONES, tuple(sorted(self.known))))
+        if self.clock is not None:
+            clock_packets, clock_events = self.clock.step(tick, clock_inbox)
+            packets.extend(clock_packets)
+            events.extend(clock_events)
         return slot, packets, events, self.task, len(self.plan.done) == len(POINTS)
 
 
-def agent(pipe, drone, delay, faults, mode):
-    replica = Replica(drone, delay, faults, mode)
+def agent(pipe, drone, delay, faults, mode, clock_sync=False):
+    replica = Replica(drone, delay, faults, mode, clock_sync)
     try:
         while True:
             message = pipe.recv()
