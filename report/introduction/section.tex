@@ -12,4 +12,5 @@ We use three concepts from the class to coordinate recovery.
   \item \textbf{Group membership and replicated state.} The survivors agree on which drones are still active. Each applies the same committed updates and assignment rule to compute a common inspection plan.
 \end{enumerate}
 We implemented these mechanisms in four separate agent processes and evaluated them in a Crazyflie simulator and in repeated accelerated trials.
+We compared all-peer heartbeats with successor check-ins to measure how each method affects recovery. We also ran a separate clock experiment to see how well the drones could estimate one reference clock over delayed links.
 The implementation is available in the \href{https://github.com/GeorgeTsoukalas/cs386droneproject}{project's GitHub repository}.

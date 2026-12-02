@@ -1,0 +1,49 @@
+\clearpage
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Crash scenario & All-peer (s) & Successor (s) \\
+\midrule
+Early D2 & 1.1 & 1.5 \\
+Partial D2 broadcast & 0.8 & 1.2 \\
+Late D2 & 0.9 & 1.3 \\
+D1 & 0.8 & 1.2 \\
+Two crashes & 1.2 & 1.8 \\
+Three crashes & 1.8 & 2.8 \\
+\bottomrule
+\end{tabular}
+\caption{Median recovery time in the accelerated model. For multiple crashes, each trial contributes its longest per-crash recovery time.}
+\label{tab:membership-comparison}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.87\linewidth]{membership-recovery.pdf}
+\caption{Median and full range of recovery times across 15 trials per method and scenario, pooled across the three delay bounds.}
+\label{fig:membership-comparison}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Drone & First estimate (s) & Largest absolute error (ms) & Unavailable (s) \\
+\midrule
+D2 & 0.2 & 49.7 & 5.3 \\
+D3 & 0.3 & 49.7 & 5.4 \\
+D4 & 1.0 & 50.4 & 6.1 \\
+\bottomrule
+\end{tabular}
+\caption{Clock experiment. The first two measurements are from the healthy run. The last column gives elapsed model time when each client reported synchronization unavailable after D1 crashed at 1.2~s.}
+\label{tab:clock-results}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.87\linewidth]{clock-estimation-error.pdf}
+\caption{All six clock estimates in the healthy run. Each point shows signed error relative to D1's modeled clock. The bars show the calculated uncertainty around each estimate.}
+\label{fig:clock-results}
+\end{figure}
