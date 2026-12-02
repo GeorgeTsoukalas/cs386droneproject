@@ -1,4 +1,4 @@
-\section{Extensions to a More General Setting}
+\section{Extensions to general settings}
 
 \paragraph{Fewer relays.}
 Our agents relay proposals to every peer in each forwarding round, even in a healthy run. Cristian's lazy forwarding protocol skips relays when receipt on a sufficiently high-numbered broadcast channel shows that further forwarding is unnecessary. With redundant broadcast channels, it sends only $f+1$ messages per broadcast in the absence of faults~\cite{cristian1990}. Our links are point-to-point, so receipt by one peer does not provide the same evidence about the others. An adaptation would need another way to establish who received a proposal before skipping a relay.
