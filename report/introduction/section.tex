@@ -1,0 +1,16 @@
+\section{Introduction}
+We study a scenario where 4 drones have to inspect the given stations. We additionally model failure semantics in our case study, where failure of a drone leads to reassignment of tasks.
+
+Four simulated ``Crazyflie'' drones start with three inspection stations each. If one drone crashes, the others must detect its absence, agree on which stations it inspected, and reassign its unfinished work. A \emph{partial broadcast} occurs when a sender crashes after sending copies of a message to some peers but not all.
+We name the drones $D_1, D_2, D_3 ,D4$.
+In one recorded run, $D_2$ inspected station~5 but sent its completion report only to $D_3$ before crashing. If the survivors used only the reports they received directly, $D_3$ would count station~5 as complete and the others would still count it as unfinished. $D_3$ relayed the report, and all survivors credited the inspection before reassigning $D_2$'s unfinished work.
+
+We use three concepts from the class to coordinate recovery.
+\begin{enumerate}
+  \item \textbf{Heartbeat timeouts.} A drone that stops hearing from a peer proposes removing it from the active group.
+  \item \textbf{Synchronous atomic broadcast.} The surviving drones commit the same inspection reports and membership changes in the same order.
+  \item \textbf{Group membership and replicated state.} The survivors agree on which drones are still active. Each applies the same committed updates and assignment rule to compute a common inspection plan.
+\end{enumerate}
+We implemented these mechanisms in four separate agent processes and evaluated them in a Crazyflie simulator and in repeated accelerated trials.
+We compared all-peer heartbeats with successor check-ins to measure how each method affects recovery. We also ran a separate clock experiment to see how well the drones could estimate one reference clock over delayed links.
+The implementation is available in the \href{https://github.com/GeorgeTsoukalas/cs386droneproject}{project's GitHub repository}.

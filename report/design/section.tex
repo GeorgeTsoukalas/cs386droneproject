@@ -1,0 +1,26 @@
+\section{Design and Implementation}
+
+\paragraph{Problem Setting.}
+Each agent keeps a copy of the active membership, station assignments, and completed inspections. The setup runs four Crazyflie firmware instances in a shared MuJoCo world. A visit counts as an inspection when the assigned drone produces two successive distinct pose samples within 15~cm of its target. Each drone flies in its own altitude lane, so a replacement drone would visit the same horizontal location at its own inspection altitude.
+
+\paragraph{Timing and failure model.}
+The simulation uses a shared logical clock and point-to-point links. A message sent at tick $s$ to a surviving recipient arrives at a tick $r$ with $s+1\leq r\leq s+\Delta$, where $\Delta$ is the maximum one-way message delay in ticks. At most $f$ agents crash during a run. A crash permanently stops the agent from taking further protocol steps. If an agent crashes while broadcasting, it may send copies to only some peers. Copies sent before the crash can still arrive.
+
+\paragraph{Failure detection.}
+Cristian's periodic broadcast membership protocol uses regular presence messages to detect failures~\cite{cristian1991}. In our implementation, each active agent sends an \texttt{ALIVE} heartbeat directly to each peer every two ticks. If the most recent heartbeat from peer $j$ arrived at tick $t_j$, a survivor suspects $j$ at tick $t$ when
+\[
+t-t_j>2+\Delta.
+\]
+The threshold allows two ticks for the next heartbeat to be sent and up to $\Delta$ more ticks for delivery. The survivor agent proposes removing the peer. Membership changes only when the removal proposal is committed through atomic broadcast.
+
+\paragraph{Successor check-ins.}
+We also tried the successor check-in method from the \href{https://www.cs.utexas.edu/~mok/cs386C/notes/slides/SyncGroupMembership.ppt}{synchronous group membership lecture}. Each drone sends a check-in to the next drone in ID order, with the last sending to the first. If a drone does not hear from its predecessor by the deadline, it proposes forming a new group. The current members send join messages in the next broadcast slot after that proposal commits. The survivors use the delivered join messages to form the new membership and reassign unfinished stations.
+
+\paragraph{Synchronous atomic broadcast.}
+Our use of relays to emit a partially sent proposal follows the message diffusion approach of Cristian et al.~\cite{cristian1995}. Each slot consists of $f+1$ rounds of $\Delta$ ticks. Agents send their own proposals in the first round and relay the union of the proposals they know in later rounds. At the slot boundary, they deliver the accumulated proposals in a deterministic order. Under the assumed delay and crash bounds, leaving a proposal known to only some surviving agents at the delivery boundary would require a sender to crash while forwarding it in every round. This would take more than $f$ crashes. The survivors therefore deliver the same proposals in the same order.
+
+\paragraph{Clock synchronization.}
+D2, D3, and D4 each send a request to D1, which replies with its timestamp. The client uses the measured round-trip time and the minimum link delay to bound D1's time when the reply arrives, then takes the midpoint. A client retries if the reply is too late. The first successful estimate sets the client's logical clock. Later estimates adjust it gradually so it keeps moving forward. The inspection protocol runs on the shared simulator clock during this experiment.
+
+\paragraph{Agreement on assignments and unfinished inspections.}
+Survivors agree on the inputs to reassignment through atomic broadcast. Each replica applies the same delivered batch to its previous plan and computes the new plan independently. It first credits valid completion reports from the previous owners, then removes the failed agents. In station order, it gives each remaining unfinished station of a failed agent to the survivor with the fewest unfinished stations, breaking ties by drone ID. The same inputs and tie-breaks give every survivor the same new membership and exactly one committed owner per unfinished station. If a drone visited a station but its report never reached a surviving replica, the station remains unfinished and its new owner visits it again.

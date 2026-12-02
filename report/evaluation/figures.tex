@@ -1,0 +1,29 @@
+\begin{figure}[H]
+\centering
+\includegraphics[page=3,width=.88\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Recovery timeline for the single-crash firmware-in-the-loop flight. D3 relays D2's last inspection result. The survivors commit the result before reassigning station~9.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[page=2,width=.69\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Mission duration in the accelerated trials. The dots mark medians, and the bars show the full range across 15 distributed trials per scenario.}
+\label{fig:performance}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[page=1,width=.50\linewidth]{crazyflie_publication_figures.pdf}
+\caption{Recovery latency after the partial D2 broadcast in the accelerated model. Markers show medians and whiskers span the minimum to maximum across five routing seeds at each delay bound.}
+\label{fig:latency}
+\end{figure}
+
+\paragraph{Fixed-sequencer baseline.}
+We also ran a controller that sends all proposals to D1. D1 orders the proposals and sends a sealed batch. In the healthy case, both the fixed sequencer and the distributed protocol completed all 15 trials. We then used the same delay bounds and seeds with a crash of D1 at tick 12. The fixed sequencer timed out in all 15 trials at 80 model seconds. The distributed protocol completed all 15. In the fixed-sequencer run, the other drones could still send messages and suspect D1, but they could not get a new batch sealed. This isolates the dependency on D1's sequencing role.
+
+\paragraph{What the recorded and accelerated runs measure.}
+The Crazyflie runs include flight dynamics and firmware pose samples. The accelerated runs use a simpler movement model so that we can repeat the same crash schedule at several delay bounds. Both count time from the start of the inspection mission until the last required commit. The recorded healthy run took 10.0~s, while the healthy accelerated runs took 4.8--8.0 model seconds. The difference includes the movement model, so we compare membership methods within the accelerated runs. The recorded flights show that the inspection and recovery logic also worked with firmware telemetry in the three cases we ran.
+
+\paragraph{Checking agreement during the mission.}
+A matching final station count alone would miss disagreements that are corrected by the end of a trial. The harness compares the histories at each commit slot. Each history hash covers the previous hash, the proposals in delivery order, and the plan after applying them. The harness also checks for missing commit slots and for an unfinished station assigned to a removed drone. These checks distinguish completing the inspection from completing it with agreement throughout the run.

@@ -1,0 +1,59 @@
+\section{Discussion}
+
+\paragraph{What the partial broadcast tests.}
+In the recorded D2 crash, the last report had reached one peer. That is the case where the surviving drones could disagree if each used only the messages it received directly. At 6.4~s, all three survivors credited station~5. They did so before installing the new membership at 6.8~s. Station~5 therefore kept its completion record, and D1 took only station~9. If the report had reached no surviving drone, station~5 would have remained unfinished and would have been assigned again. The protocol protects the agreed record of which stations were finished. A physical visit can still be repeated after a crash.
+
+\paragraph{What a ring check-in saves.}
+With four active drones, a heartbeat round sends twelve point-to-point messages. A ring round sends four. This is a count for one periodic round. The methods also use different check-in periods, and both send atomic broadcast messages to commit inspection reports. After a timeout, the ring uses one slot to commit a reform request and another to collect join messages. Counting those packets matters if we want to compare the full communication cost of the two methods. The current results give the periodic message counts and the recovery times.
+
+\paragraph{Recovery at different delay bounds.}
+Table~\ref{tab:recovery-by-delay} separates the partial-broadcast runs by delay bound. At 200~ms, the ring detected the crash sooner in the median run, yet took longer to reconfigure. At 400~ms, both methods detected the failure at about the same time, while the difference in median reconfiguration reached 0.9~s. A broadcast slot lasts $(f+1)\Delta$ ticks. When we increased $\Delta$, the extra slot needed to collect joins also became longer. The exact difference depends on when the timeout falls relative to the next slot boundary.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{All-peer heartbeats} & \multicolumn{3}{c}{Successor check-ins} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Delay bound & Detect & Reconfigure & Total & Detect & Reconfigure & Total \\
+\midrule
+100~ms & 0.3 & 0.3 & 0.6 & 0.3 & 0.5 & 0.8 \\
+200~ms & 0.4 & 0.4 & 0.8 & 0.2 & 1.0 & 1.2 \\
+400~ms & 0.8 & 1.2 & 2.0 & 0.7 & 2.1 & 2.8 \\
+\bottomrule
+\end{tabular}
+\caption{Median times in model seconds for the partial D2 broadcast, with five routing seeds per delay bound and method. Each column is summarized separately.}
+\label{tab:recovery-by-delay}
+\end{table}
+
+\paragraph{Several failures in the ring.}
+A surviving drone watches only its predecessor. If two adjacent drones fail, the first timeout may identify only the failed drone next to a survivor. The join exchange can then reveal that another member is absent. For a drone first found absent during that exchange, the trace records its detection at the reform commit. For this reason, we compare total crash-to-reassignment time in the multi-crash trials. We take the longest per-crash interval in each trial because the failures occur at different times. In the three-crash case, the median of that interval rose from 1.8 to 2.8~s with the ring. Both methods still completed every trial in that case with a single survivor.
+
+\clearpage
+\section{Experimental Scope and Reproduction}
+
+\paragraph{Which runs are comparable.}
+For each membership method, we used the same seven failure schedules, three delay bounds, and five routing seeds. This makes 105 runs per method. We kept the station layout, inspection rule, and atomic broadcast protocol the same. The routing seed controls link delays and the order in which recipients are selected during a partial send. The two methods send different messages, so the same seed need not give the same delay to each individual packet. The comparison holds the trial settings fixed and compares the behavior of the two protocols under those settings.
+
+\paragraph{What the seed count supports.}
+Five seeds per setting give a small repeatable set of schedules. We did not choose that number from a target confidence interval. The points and ranges in Figure~\ref{fig:membership-comparison} describe the runs we tested. An overlap between ranges means some ring runs recovered within the range of heartbeat runs. It does not erase the difference between the medians. The 105 successful runs per method show agreement and completion for the tested schedules. A larger follow-up could choose the number of seeds based on how precisely it needs to estimate the recovery-time difference at each delay bound.
+
+\paragraph{Interpreting the clock estimates.}
+The uncertainty bars in Figure~\ref{fig:clock-results} come from the measured round trip and the link-delay assumptions. They show the error allowed by each exchange. The six points come from one healthy run. The largest observed absolute error, 50.4~ms, describes that run. When D1 stopped, the clients continued to try their next exchanges and reported the reference unavailable at 5.3, 5.4, and 6.1~s. These times include waiting until the next synchronization cycle and retrying before giving up. The inspection still finished because its membership and broadcast deadlines used the simulator's shared clock. A separate test would be needed to see whether independently adjusted clocks can keep those deadlines aligned.
+
+\paragraph{Reproducing the sweeps.}
+The membership branch supports the following commands. The heartbeat output includes the fixed-sequencer baseline, so the membership comparison uses its distributed rows. Each row gives the scenario, delay bound, seed, and recorded outcome. The recovery column for a run with multiple failures contains the longest per-crash recovery interval.
+
+\begin{verbatim}
+python3 -m swarm.evaluate heartbeat-trials.csv
+python3 -m swarm.evaluate ring-trials.csv --membership ring
+\end{verbatim}
+
+On the clock synchronization branch, adding \verb|--clock-sync| enables the timestamp exchanges. The default routing seed is 1 and the one-way delay bound is two ticks for these commands. The trace records successful estimates and cycles that end without a usable reply.
+
+\begin{verbatim}
+python3 -m swarm.mission --clock-sync --trace clock-healthy.jsonl
+python3 -m swarm.mission --clock-sync --crash 1:12:0 \
+    --trace clock-crash.jsonl
+\end{verbatim}

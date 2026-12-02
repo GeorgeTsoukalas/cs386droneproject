@@ -1,0 +1,38 @@
+\section{Evaluation and Results}
+
+The \textit{detection time} measures how quickly recovery starts, from the crash to the first suspicion. \textit{Reconfiguration time} runs from that suspicion to the last survivor committing the new membership and assignments. To check agreement, we compared hashes covering the ordered proposals and resulting plan at each slot, and checked that no unfinished station remained assigned to a removed agent. \textit{Mission completion} verifies that all 12 stations were ultimately credited.
+
+\paragraph{Recorded flights.}
+We recorded three scenarios using the Crazyflie firmware simulation. In the first, all drones stayed active. In the second, D2 crashed midway through broadcasting an inspection report. In the third, D1 and D3 crashed during the mission. Table~\ref{tab:flights} summarizes the three runs.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Firmware-in-the-loop flight & Detection (s) & Reconfiguration (s) & Stations & Mission (s) \\
+\midrule
+Healthy & --- & --- & 12/12 & 10.0 \\
+D2 crash & 0.4 & 0.4 & 12/12 & 12.0 \\
+D1 and D3 crash & 0.6 / 0.5 & 0.9 / 0.7 & 12/12 & 17.4 \\
+\bottomrule
+\end{tabular}
+\caption{Three recorded Crazyflie flights. The paired times in the last row refer to D1 and D3, respectively. Mission time excludes startup and landing.}
+\label{tab:flights}
+\end{table}
+
+In the single-crash flight, D2 crashed at 6.0~s after sending the station~5 report only to D3. D3 relayed it, so all three survivors credited station~5 at 6.4~s. At 6.8~s they agreed that only station~9 still needed a new owner and assigned it to D1, who completed it. This trace shows how the protocol preserves a relayed completion and finishes the failed agent's outstanding work (Figures~\ref{fig:flight-progression} and~\ref{fig:timeline}). In the two-crash flight, D2 and D4 agreed on the new membership at 6.0~s and took over four unfinished stations.
+
+\paragraph{Accelerated trials.}
+To run more trials, we kept the same coordination protocol and replaced the firmware simulation with a simpler model that moves each drone toward its assigned station. Each tick represents 100~ms of simulated time. The seven scenarios cover a healthy run, early and late D2 crashes, a partial broadcast by D2, a D1 crash, and cases with two and three crashes. In the partial-broadcast test, D2 sends to one peer before crashing, leaving the other two without a direct copy. For each scenario, we ran five trials with different random seeds at each of three one-way delay bounds (100, 200, and 400~ms). The seeds vary message delays and the order in which a sender sends to its peers.
+
+All 105 all-peer heartbeat trials completed with no conflicting commit histories, missed deliveries, or false suspicions. Across the three delay bounds, healthy runs finished in 4.8--8.0 model seconds. Runs with three crashes finished in 24.0--46.4 model seconds, with one surviving drone (Figure~\ref{fig:performance}).
+
+\paragraph{Recovery after a partial broadcast.}
+We measured total recovery from D2's crash until the last survivor committed the new membership and assignments. Median recovery took 0.6, 0.8, and 2.0 model seconds at one-way delay bounds of $100$, $200$, and $400$~ms, respectively. At $400$~ms, median detection took $0.8$~s and median reconfiguration took $1.2$~s (Figure~\ref{fig:latency}). A larger delay bound lengthens both the heartbeat timeout and the broadcast slot. The \href{https://github.com/GeorgeTsoukalas/cs386droneproject/blob/f62e881/evaluation/REPORT.md}{project evaluation report} links the trial data and flight traces.
+
+\paragraph{Comparison with successor check-ins.}
+We repeated the same 105 accelerated trials with successor check-ins. All 105 finished with no conflicting commit histories. After the partial D2 broadcast, median recovery took 0.8~s with all-peer heartbeats and 1.2~s with successor check-ins. In the three-crash case, we took the longest recovery time per trial. Its median was 1.8~s with heartbeats and 2.8~s with successor check-ins. With four active drones, a ring check-in round sends four messages and an all-peer heartbeat round sends twelve. The ring uses an extra broadcast slot to collect join messages after a failure. Table~\ref{tab:membership-comparison} and Figure~\ref{fig:membership-comparison} give the recovery times across the crash scenarios. The \href{https://github.com/GeorgeTsoukalas/cs386droneproject/pull/6}{membership implementation} includes the commands for both trial sets.
+
+\paragraph{Clock synchronization.}
+We also tested the lecture's round-trip clock synchronization method in two accelerated runs with a 200~ms one-way delay bound. D2, D3, and D4 first obtained an estimate of D1's time at 0.2, 0.3, and 1.0~s. In the healthy run, all six estimates fell within their calculated uncertainty intervals. The largest error was 50.4~ms. When D1 crashed at 1.2~s, each client eventually went three attempts without a usable reply and reported that synchronization was unavailable. The surviving drones still finished all 12 stations in 8.0~s. The mission protocol continued to use the simulator's shared clock in both runs. Table~\ref{tab:clock-results} gives the results by drone, and Figure~\ref{fig:clock-results} shows the error and uncertainty for each healthy-run estimate. See the \href{https://github.com/GeorgeTsoukalas/cs386droneproject/pull/5}{clock experiment} for the setup and commands.
