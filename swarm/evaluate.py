@@ -16,16 +16,19 @@ SCENARIOS = {
 }
 
 
-def evaluate(filename, seeds):
+def evaluate(filename, seeds, membership="heartbeat"):
     failed = []
     with filename.open('x', newline='') as out:
         writer = None
         for scenario, (faults, crashes) in SCENARIOS.items():
-            modes = ('distributed', 'central') if scenario in ('healthy', 'leader D1') else ('distributed',)
+            modes = ('distributed',)
+            if membership == 'heartbeat' and scenario in ('healthy', 'leader D1'):
+                modes += ('central',)
             for mode in modes:
                 for delay in (1, 2, 4):
                     for seed in range(1, seeds + 1):
-                        r = run(mode=mode, crashes=crashes, faults=faults, delay=delay, seed=seed)
+                        r = run(mode=mode, crashes=crashes, faults=faults, delay=delay, seed=seed,
+                                membership=membership)
                         failures = r['failures'].values()
                         row = dict(scenario=scenario, mode=mode, seed=seed, delay_ticks=delay,
                                    complete=r['complete'], ticks=r['ticks'], inspected=r['inspected'],
@@ -50,7 +53,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('csv', type=Path)
     parser.add_argument('--seeds', type=int, default=5)
+    parser.add_argument('--membership', choices=['heartbeat', 'ring'], default='heartbeat')
     args = parser.parse_args()
     if args.seeds < 1:
         parser.error('Use at least one seed')
-    evaluate(args.csv, args.seeds)
+    evaluate(args.csv, args.seeds, args.membership)
