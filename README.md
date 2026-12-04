@@ -44,6 +44,19 @@ python3 -m swarm.evaluate trials.csv
 
 [Protocol, assumptions, metrics and measured results](evaluation/REPORT.md) · [Trial data](evaluation/model-trials.csv)
 
+### Optional clock synchronization experiment
+
+The [CS 386C lecture on probabilistic clock synchronization](https://www.cs.utexas.edu/~mok/cs386C/notes/slides/ProbSynchronization.ppt) uses round-trip timestamp exchanges and amortized clock corrections. Enable the clock service with `--clock-sync` on either mission backend.
+
+```sh
+python3 -m swarm.mission --clock-sync --trace clocks.jsonl
+python3 -m swarm.mission --clock-sync --crash 1:12:0 --trace clocks-master-crash.jsonl
+```
+
+D1 is the time reference. D2 through D4 use modeled clocks with different offsets and rates. Each client estimates D1's time from a timestamp and a measured round trip. It retries after a timeout, gives up after three attempts, and probes again later. The first successful reading initializes its logical clock. Later corrections are spread over time so the clock keeps moving forward. The trace records estimates and their uncertainty in model ticks (100 ms per tick), along with failed synchronization cycles.
+
+The clock service is an experiment alongside the mission. Heartbeats and atomic broadcast still use the harness's logical tick, so a failed clock master does not prevent the surviving agents from completing the mission. Clock readings come from the modeled agent clocks.
+
 ## Start the single-drone simulator
 
 Start Docker Desktop. From the repository root, run:
