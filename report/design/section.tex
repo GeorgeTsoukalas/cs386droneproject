@@ -1,10 +1,10 @@
 \section{Design and Implementation}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{report/images/CS_386C_Figure_1_Simulator_Setup.pdf}
 \caption{CrazySim experimental setup. (A) The simulator viewer after D2 goes offline and the three surviving agents commit the new membership. (B) Four independent agent processes communicate through the mission harness, which routes messages and connects each agent to its simulated Crazyflie.}
-\label{fig:flight-progression}
+\label{fig:Simulator_setup}
 \end{figure}
 
 
@@ -28,7 +28,7 @@ For circular neighbor-based membership, we arrange the drones in a circle by ID,
 We use the message diffusion approach of Cristian et al.~\cite{cristian1995} to get partially sent proposals to the rest of the group. In each broadcast slot, we give the drones $f+1$ rounds of $\Delta$ ticks apiece. The first round is for sending their own proposals, and in later rounds they relay everything they have learned so far. For a proposal to remain known to only some survivors at delivery time, a sender would have to crash while forwarding it in every round. With at most $f$ crashes, the survivors therefore end the slot with the same set of proposals, which they deliver in a deterministic order.
 
 \paragraph{Clock synchronization.}
-We used D1 as the reference clock, with D2, D3, and D4 sending requests and receiving timestamped replies. Each client uses the measured round-trip time and minimum link delay to bracket D1's time at the moment the reply arrives, then takes that interval's midpoint as its estimate. A client retries if the reply is too late. Its first successful estimate sets its logical clock, and later estimates adjust that clock gradually so it keeps moving forward. We continued to run the inspection protocol on the simulator's shared clock while testing these estimates.
+We used D1 as the reference clock, with D2, D3, and D4 sending requests and receiving timestamped replies. Each client uses the measured round-trip time and minimum link delay to bracket D1's time at the moment the reply arrives, then takes that interval's midpoint as its estimate~\cite{cristian1989}. A client retries if the reply is too late. Its first successful estimate sets its logical clock, and later estimates adjust that clock gradually so it keeps moving forward. We continued to run the inspection protocol on the simulator's shared clock while testing these estimates.
 
 \paragraph{Agreement on assignments and unfinished inspections.}
 Once atomic broadcast gives the survivors the same updates, each replica applies them to its previous plan. We credit valid completion reports from the previous owners before removing failed drones, then work through their unfinished stations in station order. For each station, we choose the survivor with the fewest unfinished stations, breaking ties by drone ID. With the same inputs and tie-breaks, every replica computes the same membership and assigns exactly one owner to each unfinished station. A visit whose report never reaches a survivor stays on that list, so its new owner visits the station again.
