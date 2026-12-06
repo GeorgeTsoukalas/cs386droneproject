@@ -1,8 +1,8 @@
 \section{Discussion}
 We crashed D2 after it sent its report to just one peer, creating a case where the survivors could disagree if they used only the messages they received directly. In the recorded flight, all three credited station~5 at 6.4~s, before they installed the new membership at 6.8~s. That preserved the completion record, so D1 took over only station~9. Had the report reached no survivor, station~5 would have been assigned again and physically visited a second time. The protocol preserves the inspections the group can agree were completed.
 
-\paragraph{\hyperref[tab:periodic-messages]{Communication with circular neighbors.}}
-With four active drones, we count twelve point-to-point messages per all-peer heartbeat round and four per circular neighbor-based round. To compare the communication cost of an entire mission, we also have to account for the different periods between presence messages and the atomic broadcasts both methods use to commit inspection reports. After a timeout, the circular neighbor-based method spends one slot committing a request to form a new group and another collecting join messages. It saves messages during routine monitoring, and the recovery timings show the cost of the extra exchange when a drone fails.
+\paragraph{Communication with circular neighbors.}
+Table~\ref{tab:periodic-messages} shows that with four active drones, an all-peer heartbeat round sends twelve point-to-point messages and a circular neighbor-based round sends four. To compare the communication cost of an entire mission, we also have to account for the different periods between presence messages and the atomic broadcasts both methods use to commit inspection reports. After a timeout, the circular neighbor-based method spends one slot committing a request to form a new group and another collecting join messages. It saves messages during routine monitoring, and the recovery timings show the cost of the extra exchange when a drone fails.
 
 \begin{table}[!htbp]
 \centering
@@ -40,8 +40,8 @@ Delay bound & Detect & Reconfigure & Total & Detect & Reconfigure & Total \\
 \label{tab:recovery-by-delay}
 \end{table}
 
-\paragraph{\hyperref[tab:adjacent-failures]{Several neighboring failures.}}
-Since each drone using the circular neighbor-based method watches only its predecessor, when two neighbors fail the first timeout may identify just the failed drone next to a survivor. The join exchange can reveal the other absence, in which case we record detection at the commit that forms the new group. For the multi-crash trials, we compare total time from crash to reassignment and take the longest per-crash interval in each trial to account for failures at different times. Both methods completed every three-crash trial with one surviving drone.
+\paragraph{Several neighboring failures.}
+Since each drone using the circular neighbor-based method watches only its predecessor, when two neighbors fail the first timeout may identify just the failed drone next to a survivor. The join exchange can reveal the other absence, in which case we record detection at the commit that forms the new group. For the multi-crash trials, we compare total time from crash to reassignment and take the longest per-crash interval in each trial to account for failures at different times. Table~\ref{tab:adjacent-failures} shows that median recovery took longer with circular neighbors in both scenarios. Both methods completed every three-crash trial with one surviving drone.
 
 \begin{table}[!htbp]
 \centering
