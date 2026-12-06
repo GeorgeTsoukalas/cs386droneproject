@@ -1,16 +1,16 @@
 \section{Extensions to general settings}
 
 \paragraph{Fewer relays.}
-Our agents relay proposals to every peer in each forwarding round, even in a healthy run. Cristian's lazy forwarding protocol skips relays when receipt on a sufficiently high-numbered broadcast channel shows that further forwarding is unnecessary. With redundant broadcast channels, it sends only $f+1$ messages per broadcast in the absence of faults~\cite{cristian1990}. Our links are point-to-point, so receipt by one peer does not provide the same evidence about the others. An adaptation would need another way to establish who received a proposal before skipping a relay.
+Our drones relay proposals to every peer in each forwarding round, even if all drones are active. Cristian's lazy forwarding protocol can skip a relay when receipt on a sufficiently high-numbered broadcast channel establishes that further forwarding is unnecessary, reducing the fault-free cost to $f+1$ messages per broadcast with redundant broadcast channels~\cite{cristian1990}. With our point-to-point links, hearing from one peer only tells us that peer received the proposal. To save those relays, we would need another way to establish which drones already have it.
 
 \paragraph{Unreliable wireless links.}
-A delayed or lost heartbeat can make a live drone look crashed. An extension could require a majority to agree on each new inspection plan. In a four-member voting configuration, reassignment would pause if no group of at least three members could communicate.
+Since a delayed or lost heartbeat can make a live drone appear to have crashed, we could require a majority to agree on each new inspection plan. With four voting members, that would pause reassignment until at least three could communicate.
 
 \paragraph{Larger groups.}
-With $n$ active drones, all-peer heartbeats send $n(n-1)$ messages per round, and successor check-ins send $n$. A missed check-in in the ring still triggers a group-wide exchange to collect join messages. We could run larger groups with several neighboring drones crashing close together and measure total message traffic and time to reassign the last unfinished station.
+With $n$ active drones, an all-peer heartbeat round sends $n(n-1)$ messages and a circular neighbor-based round sends $n$. A missing neighbor still triggers a group-wide exchange to collect join messages, so to see how that tradeoff changes in larger groups, we could crash several neighboring drones close together and measure both the total message traffic and the time it takes to reassign the last unfinished station.
 
 \paragraph{Independent clocks.}
-The clock experiment used D1 as its time reference. A field deployment could choose a replacement reference after the group removes D1. Before using those clock estimates to time broadcast rounds, we would need to measure the largest clock difference between surviving drones, including while the reference is unavailable. That difference would determine how much extra time to allow before closing a round.
+We used D1 as the time reference in the clock experiment. In a field deployment, the survivors could select a new reference after removing D1 from the group. Before using their estimates to time broadcast rounds, we would measure the largest clock difference between surviving drones, including while the reference is unavailable, to figure out how much extra time to allow before closing a round.
 
 \paragraph{Battery limits.}
-The simulator places no battery constraint on reassignment. A distant drone with a low battery may have the smallest workload and still lack the energy to finish the inspection and return. We could use shared battery and position estimates to rule out drones that lack the energy to travel to the station, inspect it, and return with a reserve. The replicas could then choose the closest eligible drone, breaking ties by drone ID.
+Our simulator allows us to reassign stations without considering battery levels, so a distant drone with the lightest workload might be picked even if it lacks the energy to finish the inspection and return. We could share battery and position estimates, then choose the closest drone that can reach the station, inspect it, and return with a reserve, using the drone ID to break ties.

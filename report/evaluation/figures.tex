@@ -1,7 +1,7 @@
 \begin{figure}[H]
 \centering
 \includegraphics[page=3,width=.88\linewidth]{crazyflie_publication_figures.pdf}
-\caption{Recovery timeline for the single-crash firmware-in-the-loop flight. D3 relays D2's last inspection result. The survivors commit the result before reassigning station~9.}
+\caption{Recovery timeline for the single-crash firmware-in-the-loop flight, in which D3 relays D2's last inspection result and the survivors commit it before reassigning station~9.}
 \label{fig:timeline}
 \end{figure}
 
@@ -19,11 +19,12 @@
 \label{fig:latency}
 \end{figure}
 
-\paragraph{Fixed-sequencer baseline.}
-We also ran a controller that sends all proposals to D1. D1 orders the proposals and sends a sealed batch. In the healthy case, both the fixed sequencer and the distributed protocol completed all 15 trials. We then used the same delay bounds and seeds with a crash of D1 at tick 12. The fixed sequencer timed out in all 15 trials at 80 model seconds. The distributed protocol completed all 15. In the fixed-sequencer run, the other drones could still send messages and suspect D1, but they could not get a new batch sealed. This isolates the dependency on D1's sequencing role.
+\paragraph{Comparison with a single coordinator.}
+To see what we gained by distributing the work of agreeing on updates, we tested a version with D1 as the sole coordinator. The other drones sent their proposed updates, including reports of completed inspections and requests to remove suspected peers, to D1. D1 collected those updates and sent the group the list to apply for that broadcast slot. In this version, the other drones could apply a new batch of updates only after receiving that message from D1.
 
-\paragraph{What the recorded and accelerated runs measure.}
-The Crazyflie runs include flight dynamics and firmware pose samples. The accelerated runs use a simpler movement model so that we can repeat the same crash schedule at several delay bounds. Both count time from the start of the inspection mission until the last required commit. The recorded healthy run took 10.0~s, while the healthy accelerated runs took 4.8--8.0 model seconds. The difference includes the movement model, so we compare membership methods within the accelerated runs. The recorded flights show that the inspection and recovery logic also worked with firmware telemetry in the three cases we ran.
+When all four drones stayed active, both versions completed 15 out of 15 trials. We then used the same delay bounds and random seeds and crashed D1 at tick~12. The other drones could still exchange heartbeats and notice that D1 had stopped responding, but in the single-coordinator version they were still waiting for D1 to tell them which updates to apply. They could neither remove D1 from the group nor reassign its stations, and all 15 runs reached the cutoff at 80 model seconds. In our distributed version, the survivors agreed on and applied those updates without D1, so all 15 trials finished.
+
+We use the Crazyflie flights to test inspection and recovery with flight dynamics and firmware pose samples, and the simpler movement model to repeat the same crash schedule across several delay bounds. In both setups, we measure from the start of the inspection mission until the last required commit. The recorded healthy flight took 10.0~s, while the healthy accelerated runs took 4.8--8.0 model seconds. Since those durations also reflect the different movement models, we compare membership methods within the accelerated runs and use the three recorded flights to check the protocol with firmware telemetry.
 
 \paragraph{Checking agreement during the mission.}
-A matching final station count alone would miss disagreements that are corrected by the end of a trial. The harness compares the histories at each commit slot. Each history hash covers the previous hash, the proposals in delivery order, and the plan after applying them. The harness also checks for missing commit slots and for an unfinished station assigned to a removed drone. These checks distinguish completing the inspection from completing it with agreement throughout the run.
+To catch disagreements that could disappear before the end of a mission, we compared the drones' histories at each commit slot. Each history hash includes the previous hash, the proposals in delivery order, and the plan after applying them. We also looked for missing commits and for unfinished stations still assigned to removed drones. In this way, we could check agreement throughout the mission even when the drones ended with the same station count.

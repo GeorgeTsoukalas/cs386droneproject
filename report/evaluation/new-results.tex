@@ -4,7 +4,7 @@
 \small
 \begin{tabular}{@{}lrr@{}}
 \toprule
-Crash scenario & All-peer (s) & Successor (s) \\
+Crash scenario & All-peer (s) & Circular neighbor-based (s) \\
 \midrule
 Early D2 & 1.1 & 1.5 \\
 Partial D2 broadcast & 0.8 & 1.2 \\
@@ -44,6 +44,6 @@ D4 & 1.0 & 50.4 & 6.1 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=.87\linewidth]{clock-estimation-error.pdf}
-\caption{All six clock estimates in the healthy run. Each point shows signed error relative to D1's modeled clock. The bars show the calculated uncertainty around each estimate.}
+\caption{The six clock estimates from the healthy run, with signed errors measured against D1's modeled clock and bars showing the calculated uncertainty.}
 \label{fig:clock-results}
 \end{figure}

@@ -1,20 +1,18 @@
 \section{Discussion}
+We crashed D2 after it sent its report to just one peer, creating a case where the survivors could disagree if they used only the messages they received directly. In the recorded flight, all three credited station~5 at 6.4~s, before they installed the new membership at 6.8~s. That preserved the completion record, so D1 took over only station~9. Had the report reached no survivor, station~5 would have been assigned again and physically visited a second time. The protocol preserves the inspections the group can agree were completed.
 
-\paragraph{What the partial broadcast tests.}
-In the recorded D2 crash, the last report had reached one peer. That is the case where the surviving drones could disagree if each used only the messages it received directly. At 6.4~s, all three survivors credited station~5. They did so before installing the new membership at 6.8~s. Station~5 therefore kept its completion record, and D1 took only station~9. If the report had reached no surviving drone, station~5 would have remained unfinished and would have been assigned again. The protocol protects the agreed record of which stations were finished. A physical visit can still be repeated after a crash.
-
-\paragraph{What a ring check-in saves.}
-With four active drones, a heartbeat round sends twelve point-to-point messages. A ring round sends four. This is a count for one periodic round. The methods also use different check-in periods, and both send atomic broadcast messages to commit inspection reports. After a timeout, the ring uses one slot to commit a reform request and another to collect join messages. Counting those packets matters if we want to compare the full communication cost of the two methods. The current results give the periodic message counts and the recovery times.
+\paragraph{Communication with circular neighbors.}
+With four active drones, we count twelve point-to-point messages per all-peer heartbeat round and four per circular neighbor-based round. To compare the communication cost of an entire mission, we would also have to account for the different periods between presence messages and the atomic broadcasts both methods use to commit inspection reports. After a timeout, the circular neighbor-based method spends one slot committing a request to form a new group and another collecting join messages. It saves messages during routine monitoring, and the recovery timings show the cost of the extra exchange when a drone fails.
 
 \paragraph{Recovery at different delay bounds.}
-Table~\ref{tab:recovery-by-delay} separates the partial-broadcast runs by delay bound. At 200~ms, the ring detected the crash sooner in the median run, yet took longer to reconfigure. At 400~ms, both methods detected the failure at about the same time, while the difference in median reconfiguration reached 0.9~s. A broadcast slot lasts $(f+1)\Delta$ ticks. When we increased $\Delta$, the extra slot needed to collect joins also became longer. The exact difference depends on when the timeout falls relative to the next slot boundary.
+Table~\ref{tab:recovery-by-delay} separates the partial-broadcast runs by delay bound. At 200~ms, the circular neighbor-based method had a shorter median detection time, and the extra time to agree on membership outweighed that gain. At 400~ms, detection took about the same time with either method, while the gap in median reconfiguration reached 0.9~s. Since each broadcast slot lasts $(f+1)\Delta$ ticks, raising $\Delta$ lengthens the extra slot for collecting join messages. How much this adds to a given run depends on where the timeout falls relative to the next slot boundary.
 
 \begin{table}[H]
 \centering
 \small
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-& \multicolumn{3}{c}{All-peer heartbeats} & \multicolumn{3}{c}{Successor check-ins} \\
+& \multicolumn{3}{c}{All-peer heartbeats} & \multicolumn{3}{c}{Circular neighbor-based} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 Delay bound & Detect & Reconfigure & Total & Detect & Reconfigure & Total \\
 \midrule
@@ -27,30 +25,27 @@ Delay bound & Detect & Reconfigure & Total & Detect & Reconfigure & Total \\
 \label{tab:recovery-by-delay}
 \end{table}
 
-\paragraph{Several failures in the ring.}
-A surviving drone watches only its predecessor. If two adjacent drones fail, the first timeout may identify only the failed drone next to a survivor. The join exchange can then reveal that another member is absent. For a drone first found absent during that exchange, the trace records its detection at the reform commit. For this reason, we compare total crash-to-reassignment time in the multi-crash trials. We take the longest per-crash interval in each trial because the failures occur at different times. In the three-crash case, the median of that interval rose from 1.8 to 2.8~s with the ring. Both methods still completed every trial in that case with a single survivor.
+\paragraph{Several neighboring failures.}
+Since each drone using the circular neighbor-based method watches only its predecessor, when two neighbors fail the first timeout may identify just the failed drone next to a survivor. The join exchange can reveal the other absence, in which case we record detection at the commit that forms the new group. For the multi-crash trials, we compare total time from crash to reassignment and take the longest per-crash interval in each trial to account for failures at different times. Both methods completed every three-crash trial with one surviving drone.
 
 \clearpage
 \section{Experimental Scope and Reproduction}
 
-\paragraph{Which runs are comparable.}
-For each membership method, we used the same seven failure schedules, three delay bounds, and five routing seeds. This makes 105 runs per method. We kept the station layout, inspection rule, and atomic broadcast protocol the same. The routing seed controls link delays and the order in which recipients are selected during a partial send. The two methods send different messages, so the same seed need not give the same delay to each individual packet. The comparison holds the trial settings fixed and compares the behavior of the two protocols under those settings.
+For each membership method, we ran the same seven failure schedules at three delay bounds with five routing seeds, for 105 runs per method. We held the station layout, inspection rule, and atomic broadcast protocol fixed. The routing seed controls link delays and the order of recipients during a partial send. Since the two methods send different messages, matching seeds gives us the same trial settings while individual packet delays can still differ.
 
-\paragraph{What the seed count supports.}
-Five seeds per setting give a small repeatable set of schedules. We did not choose that number from a target confidence interval. The points and ranges in Figure~\ref{fig:membership-comparison} describe the runs we tested. An overlap between ranges means some ring runs recovered within the range of heartbeat runs. It does not erase the difference between the medians. The 105 successful runs per method show agreement and completion for the tested schedules. A larger follow-up could choose the number of seeds based on how precisely it needs to estimate the recovery-time difference at each delay bound.
+We chose five seeds per setting to get a small, repeatable set of schedules. The ranges in Figure~\ref{fig:membership-comparison} pool results across the three delay bounds, and Table~\ref{tab:recovery-by-delay} gives a separate view at each bound for the partial-broadcast scenario. Each method completed its 105 trials with agreement. To estimate the difference in recovery time more precisely at each delay bound, a follow-up could choose the number of seeds around a target confidence interval.
 
-\paragraph{Interpreting the clock estimates.}
-The uncertainty bars in Figure~\ref{fig:clock-results} come from the measured round trip and the link-delay assumptions. They show the error allowed by each exchange. The six points come from one healthy run. The largest observed absolute error, 50.4~ms, describes that run. When D1 stopped, the clients continued to try their next exchanges and reported the reference unavailable at 5.3, 5.4, and 6.1~s. These times include waiting until the next synchronization cycle and retrying before giving up. The inspection still finished because its membership and broadcast deadlines used the simulator's shared clock. A separate test would be needed to see whether independently adjusted clocks can keep those deadlines aligned.
+In Figure~\ref{fig:clock-results}, points above zero are estimates ahead of D1's clock and points below zero are behind it. The bars come from the measured round trip and assumed link delays for each exchange. Every bar reaches zero, so all six estimates in the healthy run were within their calculated uncertainty, even though the largest absolute error was 50.4~ms. After D1 stopped in the crash run, the clients reported the reference unavailable at 5.3, 5.4, and 6.1~s, including the wait until the next synchronization cycle and the retries. The inspection still finished because we used the simulator's shared clock for membership and broadcast deadlines. We would need a separate experiment to determine whether independently adjusted clocks can keep those deadlines aligned.
 
 \paragraph{Reproducing the sweeps.}
-The membership branch supports the following commands. The heartbeat output includes the fixed-sequencer baseline, so the membership comparison uses its distributed rows. Each row gives the scenario, delay bound, seed, and recorded outcome. The recovery column for a run with multiple failures contains the longest per-crash recovery interval.
+The following commands reproduce the sweeps on the membership branch. The heartbeat results include the single-coordinator trials, so for the comparison between membership methods we used only the distributed rows. Each row gives the scenario, delay bound, seed, and outcome, with the longest per-crash recovery interval reported for runs with multiple failures.
 
 \begin{verbatim}
 python3 -m swarm.evaluate heartbeat-trials.csv
-python3 -m swarm.evaluate ring-trials.csv --membership ring
+python3 -m swarm.evaluate circular-neighbor-trials.csv --membership ring
 \end{verbatim}
 
-On the clock synchronization branch, adding \verb|--clock-sync| enables the timestamp exchanges. The default routing seed is 1 and the one-way delay bound is two ticks for these commands. The trace records successful estimates and cycles that end without a usable reply.
+On the clock synchronization branch, we enabled timestamp exchanges with \verb|--clock-sync| and used the default routing seed of 1 and one-way delay bound of two ticks. The resulting trace records successful estimates as well as cycles that end without a usable reply.
 
 \begin{verbatim}
 python3 -m swarm.mission --clock-sync --trace clock-healthy.jsonl
