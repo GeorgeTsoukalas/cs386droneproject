@@ -57,6 +57,18 @@ D1 is the time reference. D2 through D4 use modeled clocks with different offset
 
 The clock service is an experiment alongside the mission. Heartbeats and atomic broadcast still use the harness's logical tick, so a failed clock master does not prevent the surviving agents from completing the mission. Clock readings come from the modeled agent clocks.
 
+### Compare membership protocols
+
+The default heartbeat method sends to every peer. The optional successor-check-in method follows Prof. Mok's [Synchronous Group Membership lecture](https://www.cs.utexas.edu/~mok/cs386C/notes/slides/SyncGroupMembership.ppt). Each agent checks in with only its successor in the current view. A missed predecessor check-in triggers an atomically broadcast reform request. In the following slot, current members broadcast join messages. Survivors use the common delivered join set to install the same view and reassign unfinished work. This adaptation starts with a fixed roster, uses the harness clock, and models crash-stop agents. A member that crashes after sending its join may be removed in a later reform.
+
+```sh
+python3 -m swarm.mission --membership ring --crash 1:12:0
+python3 -m swarm.evaluate heartbeat-trials.csv
+python3 -m swarm.evaluate ring-trials.csv --membership ring
+```
+
+Each method completed 105 out of 105 distributed model trials without conflicts. For the partial D2 broadcast, median time from crash to committed reassignment was 0.8 model seconds with all-peer heartbeats and 1.2 with ring check-ins. For three crashes, the median of the longest per-crash recovery interval in each trial was 1.8 and 2.8 model seconds, respectively. The ring sends fewer periodic check-in messages but uses an extra join slot to reform the group. For a crash first identified by the missing join, the trace records detection at the reform commit.
+
 ## Start the single-drone simulator
 
 Start Docker Desktop. From the repository root, run:

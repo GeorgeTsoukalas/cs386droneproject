@@ -4,6 +4,7 @@ import json
 import math
 
 from .clock import CLOCK_MESSAGES, ClockSync
+from .membership import RingMembership
 
 DRONES = (1, 2, 3, 4)
 SPAWNS = ((0, 0), (1, 0), (0, 1), (1, 1))
@@ -54,13 +55,14 @@ class Plan:
 
 
 class Replica:
-    def __init__(self, drone, delay, faults, mode, clock_sync=False):
+    def __init__(self, drone, delay, faults, mode, clock_sync=False, membership="heartbeat"):
         self.drone = drone
         self.delay = delay
         self.rounds = faults + 1 if mode == 'distributed' else 2
         self.mode = mode
         self.clock = ClockSync(drone, delay) if clock_sync else None
         self.plan = Plan()
+        self.ring = RingMembership(drone, delay) if membership == "ring" else None
         self.last_seen = dict.fromkeys(DRONES, 0)
         self.suspected = set()
         self.known = set()
@@ -78,6 +80,8 @@ class Replica:
                 self.last_seen[sender] = tick
             elif kind in CLOCK_MESSAGES:
                 clock_inbox.append((kind, sender, *payload))
+            elif kind == 'check_in':
+                self.ring.receive(sender, payload)
             else:
                 # At the delivery boundary the inbox still belongs to the previous slot.
                 assert slot == (tick - 1) // (self.delay * self.rounds)
@@ -91,20 +95,26 @@ class Replica:
             deliver = self.mode == 'distributed' or self.sealed
             if deliver:
                 ordered = tuple(sorted(self.known))
-                self.plan.apply(ordered)
+                if self.ring is None:
+                    self.plan.apply(ordered)
+                else:
+                    self.ring.apply(self.plan, ordered, events)
                 snapshot = self.plan.snapshot()
                 self.chain = digest((self.chain, slot - 1, ordered, snapshot))
                 events.append(('commit', (slot - 1, self.chain, snapshot, ordered)))
             self.known.clear()
             self.sealed = False
 
-        if tick % HEARTBEAT == 0:
-            packets.append(('alive', DRONES, ()))
-        for peer in self.plan.members:
-            if (peer != self.drone and peer not in self.suspected
-                    and tick - self.last_seen[peer] > HEARTBEAT + self.delay):
-                self.suspected.add(peer)
-                events.append(('suspect', peer))
+        if self.ring is not None:
+            self.ring.step(tick, self.plan, events, packets)
+        else:
+            if tick % HEARTBEAT == 0:
+                packets.append(('alive', DRONES, ()))
+            for peer in self.plan.members:
+                if (peer != self.drone and peer not in self.suspected
+                        and tick - self.last_seen[peer] > HEARTBEAT + self.delay):
+                    self.suspected.add(peer)
+                    events.append(('suspect', peer))
 
         next_task = self.task
         if (next_task is None or next_task in self.plan.done
@@ -125,7 +135,10 @@ class Replica:
                     events.append(('inspect', (self.task, sequence, xyz)))
 
         if offset == 0:
-            proposals = {('remove', self.drone, p) for p in self.suspected if p in self.plan.members}
+            if self.ring is None:
+                proposals = {('remove', self.drone, p) for p in self.suspected if p in self.plan.members}
+            else:
+                proposals = self.ring.proposals(self.plan)
             if self.reached is not None:
                 proposals.add(('done', self.drone, self.reached))
             if self.mode == 'distributed' or self.drone == 1:
@@ -145,8 +158,8 @@ class Replica:
         return slot, packets, events, self.task, len(self.plan.done) == len(POINTS)
 
 
-def agent(pipe, drone, delay, faults, mode, clock_sync=False):
-    replica = Replica(drone, delay, faults, mode, clock_sync)
+def agent(pipe, drone, delay, faults, mode, clock_sync=False, membership="heartbeat"):
+    replica = Replica(drone, delay, faults, mode, clock_sync=clock_sync, membership=membership)
     try:
         while True:
             message = pipe.recv()
