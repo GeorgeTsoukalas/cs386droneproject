@@ -1,8 +1,23 @@
 \section{Discussion}
 We crashed D2 after it sent its report to just one peer, creating a case where the survivors could disagree if they used only the messages they received directly. In the recorded flight, all three credited station~5 at 6.4~s, before they installed the new membership at 6.8~s. That preserved the completion record, so D1 took over only station~9. Had the report reached no survivor, station~5 would have been assigned again and physically visited a second time. The protocol preserves the inspections the group can agree were completed.
 
-\paragraph{Communication with circular neighbors.}
+\paragraph{\hyperref[tab:periodic-messages]{Communication with circular neighbors.}}
 With four active drones, we count twelve point-to-point messages per all-peer heartbeat round and four per circular neighbor-based round. To compare the communication cost of an entire mission, we also have to account for the different periods between presence messages and the atomic broadcasts both methods use to commit inspection reports. After a timeout, the circular neighbor-based method spends one slot committing a request to form a new group and another collecting join messages. It saves messages during routine monitoring, and the recovery timings show the cost of the extra exchange when a drone fails.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Method & Recipients per drone & Messages per round & Round interval \\
+\midrule
+All-peer heartbeats & 3 & 12 & 2 ticks \\
+Circular-neighbor check-ins & 1 & 4 & $\Delta+1$ ticks \\
+\bottomrule
+\end{tabular}
+\caption{Periodic membership messages with four healthy drones. $\Delta$ is the one-way delay bound in ticks. The counts cover periodic check-ins. Atomic broadcasts and group reform use additional messages.}
+\label{tab:periodic-messages}
+\end{table}
 
 \paragraph{Recovery at different delay bounds.}
 Table~\ref{tab:recovery-by-delay} separates the partial-broadcast runs by delay bound. At 200~ms, the circular neighbor-based method had a shorter median detection time, and the extra time to agree on membership outweighed that gain. At 400~ms, detection took about the same time with either method, while the gap in median reconfiguration reached 0.9~s. Since each broadcast slot lasts $(f+1)\Delta$ ticks, raising $\Delta$ lengthens the extra slot for collecting join messages. How much this adds to a given run depends on where the timeout falls relative to the next slot boundary.
@@ -25,10 +40,24 @@ Delay bound & Detect & Reconfigure & Total & Detect & Reconfigure & Total \\
 \label{tab:recovery-by-delay}
 \end{table}
 
-\paragraph{Several neighboring failures.}
+\paragraph{\hyperref[tab:adjacent-failures]{Several neighboring failures.}}
 Since each drone using the circular neighbor-based method watches only its predecessor, when two neighbors fail the first timeout may identify just the failed drone next to a survivor. The join exchange can reveal the other absence, in which case we record detection at the commit that forms the new group. For the multi-crash trials, we compare total time from crash to reassignment and take the longest per-crash interval in each trial to account for failures at different times. Both methods completed every three-crash trial with one surviving drone.
 
-\clearpage
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Failed drones & Survivors & All-peer (s) & Circular neighbors (s) \\
+\midrule
+D2, D3 & D1, D4 & 1.2 & 1.8 \\
+D2, D3, D4 & D1 & 1.8 & 2.8 \\
+\bottomrule
+\end{tabular}
+\caption{Recovery from failures of adjacent drones in the four-drone ring. Each value is the median of the longest per-crash recovery time in each of 15 accelerated trials. Both methods completed all 15 trials per scenario.}
+\label{tab:adjacent-failures}
+\end{table}
+
 \section{Experimental Scope and Reproduction}
 
 For each membership method, we ran the same seven failure schedules at three delay bounds with five routing seeds, for 105 runs per method. We held the station layout, inspection rule, and atomic broadcast protocol fixed. The routing seed controls link delays and the order of recipients during a partial send. Since the two methods send different messages, matching seeds gives us the same trial settings while individual packet delays can still differ.
@@ -36,6 +65,29 @@ For each membership method, we ran the same seven failure schedules at three del
 We chose five seeds per setting to get a small, repeatable set of schedules. The ranges in Figure~\ref{fig:membership-comparison} pool results across the three delay bounds, and Table~\ref{tab:recovery-by-delay} gives a separate view at each bound for the partial-broadcast scenario. Each method completed its 105 trials with agreement. To estimate the difference in recovery time more precisely at each delay bound, a follow-up could choose the number of seeds around a target confidence interval.
 
 In Figure~\ref{fig:clock-results}, points above zero are estimates ahead of D1's clock and points below zero are behind it. The bars come from the measured round trip and assumed link delays for each exchange. Every bar reaches zero, so all six estimates in the healthy run were within their calculated uncertainty, even though the largest absolute error was 50.4~ms. After D1 stopped in the crash run, the clients reported the reference unavailable at 5.3, 5.4, and 6.1~s, including the wait until the next synchronization cycle and the retries. The inspection still finished because we used the simulator's shared clock for membership and broadcast deadlines. We would need a separate experiment to determine whether independently adjusted clocks can keep those deadlines aligned.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Drone & First estimate (s) & Largest absolute error (ms) & Unavailable (s) \\
+\midrule
+D2 & 0.2 & 49.7 & 5.3 \\
+D3 & 0.3 & 49.7 & 5.4 \\
+D4 & 1.0 & 50.4 & 6.1 \\
+\bottomrule
+\end{tabular}
+\caption{Clock experiment. The first two measurements are from the healthy run. The last column gives elapsed model time when each client reported synchronization unavailable after D1 crashed at 1.2~s.}
+\label{tab:clock-results}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.87\linewidth]{clock-estimation-error.pdf}
+\caption{The six clock estimates from the healthy run, with signed errors measured against D1's modeled clock and bars showing the calculated uncertainty.}
+\label{fig:clock-results}
+\end{figure}
 
 \paragraph{Reproducing the sweeps.}
 The following commands reproduce the sweeps on the membership branch. The heartbeat results include the single-coordinator trials, so for the comparison between membership methods we used only the distributed rows. Each row gives the scenario, delay bound, seed, and outcome, with the longest per-crash recovery interval reported for runs with multiple failures.
