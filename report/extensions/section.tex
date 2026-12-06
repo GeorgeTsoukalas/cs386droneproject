@@ -1,7 +1,7 @@
 \section{Extensions to general settings}
 
 \paragraph{Fewer relays.}
-Our drones relay proposals to every peer in each forwarding round, even if all drones are active. Cristian's lazy forwarding protocol can skip a relay when receipt on a sufficiently high-numbered broadcast channel establishes that further forwarding is unnecessary, reducing the fault-free cost to $f+1$ messages per broadcast with redundant broadcast channels~\cite{cristian1990}. With our point-to-point links, hearing from one peer only tells us that peer received the proposal. To save those relays, we would need another way to establish which drones already have it.
+Our drones relay proposals to every peer in each forwarding round, even if all drones are active, which is suboptimal. Cristian's lazy forwarding protocol can enable skipping a relay when receipt on a sufficiently high-numbered broadcast channel establishes that further forwarding is unnecessary, reducing the fault-free cost to $f+1$ messages per broadcast with redundant broadcast channels~\cite{cristian1990}. With our point-to-point links, hearing from one peer only tells us that peer received the proposal. To save those relays, we would need another way to establish which drones already have it.
 
 \paragraph{Unreliable wireless links.}
 Since a delayed or lost heartbeat can make a live drone appear to have crashed, we could require a majority to agree on each new inspection plan. With four voting members, that would pause reassignment until at least three could communicate.
