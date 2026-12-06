@@ -1,6 +1,6 @@
 \section{Evaluation and Results}
 
-We measured \textit{detection time} from the crash to the first suspicion. Following the definition from class, we measured \textit{reconfiguration time} from that suspicion until the last survivor committed the new membership and assignments. At each broadcast slot, we checked agreement by comparing hashes of the ordered proposals and resulting plan, and we checked that no unfinished station remained assigned to a removed drone. We counted the mission as complete once all 12 inspections had been credited.
+We measured \textit{detection time} from the crash to the first suspicion. We measured \textit{reconfiguration time} from that suspicion until the last survivor committed the new membership and assignments. At each broadcast slot, we checked agreement by comparing hashes of the ordered proposals and resulting plan, and we checked that no unfinished station remained assigned to a removed drone. We counted the mission as complete once all 12 inspections had been credited.
 
 \paragraph{Recorded flights.}
 In the Crazyflie firmware simulation, we recorded one flight with all drones active, one in which D2 crashed midway through sending an inspection report, and one in which D1 and D3 both crashed during the mission. Table~\ref{tab:flights} summarizes the three runs.
