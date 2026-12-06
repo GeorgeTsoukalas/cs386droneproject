@@ -25,6 +25,36 @@ Three crashes & 1.8 & 2.8 \\
 \label{fig:membership-comparison}
 \end{figure}
 
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Failed drones & Survivors & All-peer (s) & Circular neighbors (s) \\
+\midrule
+D2, D3 & D1, D4 & 1.2 & 1.8 \\
+D2, D3, D4 & D1 & 1.8 & 2.8 \\
+\bottomrule
+\end{tabular}
+\caption{Recovery from failures of adjacent drones in the four-drone ring. Each value is the median of the longest per-crash recovery time in each of 15 accelerated trials. Both methods completed all 15 trials per scenario.}
+\label{tab:adjacent-failures}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Method & Recipients per drone & Messages per round & Round interval \\
+\midrule
+All-peer heartbeats & 3 & 12 & 2 ticks \\
+Circular-neighbor check-ins & 1 & 4 & $\Delta+1$ ticks \\
+\bottomrule
+\end{tabular}
+\caption{Periodic membership messages with four healthy drones. $\Delta$ is the one-way delay bound in ticks. The counts cover periodic check-ins. Atomic broadcasts and group reform use additional messages.}
+\label{tab:periodic-messages}
+\end{table}
+
 \begin{table}[H]
 \centering
 \small
